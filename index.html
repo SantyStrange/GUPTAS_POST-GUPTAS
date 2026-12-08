@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title> Guptas And Post Gupta ERA</title>
+<style>
+    :root {
+        --bg-color: #121212;
+        --surface-color: #1e1e1e;
+        --primary-cyan: #369BFF;
+        --primary-blue: #2979ff;
+        --text-primary: #ffffff;
+        --text-secondary: #b3b3b3;
+        --border-color: #333333;
+        
+        --color-not-visited: #9e9e9e;
+        --color-not-answered: #f44336;
+        --color-answered: #4caf50;
+        --color-marked: #9c27b0;
+    }
+    
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    
+    /* 100dvh prevents mobile browser URL bars from hiding the bottom elements */
+    body { background-color: var(--bg-color); color: var(--text-primary); height: 100vh; height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
+    
+    /* Views */
+    .view { display: none; flex-direction: column; height: 100%; overflow: hidden; }
+    .view.active { display: flex; }
+    
+    /* Landing Page */
+    .landing-container { max-width: 800px; margin: auto; padding: 40px 20px; text-align: center; overflow-y: auto; }
+    .landing-container h1 { color: var(--primary-cyan); font-size: 2rem; margin-bottom: 20px; }
+    .instructions { background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 10px; padding: 25px; text-align: left; margin-bottom: 30px; line-height: 1.6; }
+    .instructions h3 { color: var(--primary-cyan); margin-bottom: 15px; }
+    .instructions ul { margin-left: 20px; }
+    .start-btn { background: var(--primary-blue); color: #fff; border: none; padding: 15px 30px; font-size: 1.2rem; font-weight: bold; border-radius: 5px; cursor: pointer; transition: 0.2s; text-transform: uppercase; }
+    .start-btn:hover { background: #1565c0; transform: scale(1.05); }
+
+    /* Header */
+    .header { background-color: var(--surface-color); border-bottom: 2px solid var(--primary-cyan); padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; z-index: 50; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+    .header h1 { font-size: 1.2rem; font-weight: 600; color: var(--primary-cyan); }
+    .timer-container { font-size: 1.2rem; font-weight: bold; background: #2a2a2a; padding: 5px 15px; border-radius: 5px; border: 1px solid var(--primary-blue); }
+    
+    /* Mobile Top Bar (Toggle Palette & Submit) */
+    .mobile-top-bar { display: none; width: 100%; flex-shrink: 0; z-index: 40; border-bottom: 1px solid var(--border-color); }
+    .mobile-top-bar button { flex: 1; padding: 12px; border: none; font-weight: bold; font-size: 0.95rem; cursor: pointer; text-transform: uppercase; }
+    .btn-toggle-top { background: #2a2a2a; color: var(--primary-cyan); border-right: 1px solid var(--border-color) !important; }
+    .btn-submit-top { background: var(--color-answered); color: #fff; }
+
+    /* Main Layout */
+    .main-container { display: flex; flex: 1; overflow: hidden; position: relative; }
+    
+    /* Quiz Left Panel */
+    .quiz-left-panel { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    
+    /* Question Scrolling Area */
+    .question-scroll-area { flex: 1; overflow-y: auto; padding: 20px; padding-bottom: 40px; }
+    .q-header { display: flex; justify-content: space-between; margin-bottom: 20px; font-weight: bold; font-size: 1.1rem; color: var(--primary-cyan); border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
+    .question-text { font-size: 1.1rem; line-height: 1.6; margin-bottom: 15px; }
+    .question-tamil { font-size: 1.1rem; line-height: 1.6; color: var(--primary-cyan); margin-bottom: 25px; }
+    
+    .options-list { display: flex; flex-direction: column; gap: 12px; }
+    .option-label { display: flex; align-items: center; padding: 12px 15px; background: #2a2a2a; border: 1px solid var(--border-color); border-radius: 8px; cursor: pointer; transition: 0.2s; }
+    .option-label:hover { border-color: var(--primary-cyan); background: #333; }
+    .option-label input { margin-right: 15px; transform: scale(1.2); accent-color: var(--primary-cyan); }
+    
+    /* Pinned Action Buttons Footer */
+    .action-buttons { flex-shrink: 0; display: flex; flex-wrap: wrap; gap: 10px; padding: 15px 20px; background: var(--surface-color); border-top: 1px solid var(--border-color); z-index: 10; box-shadow: 0 -4px 10px rgba(0,0,0,0.3); }
+    .btn { padding: 10px 15px; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; transition: 0.2s; color: #fff; text-transform: uppercase; font-size: 0.85rem; display: flex; justify-content: center; align-items: center; text-align: center; }
+    .btn-prev { background: #424242; }
+    .btn-prev:hover { background: #616161; }
+    .btn-clear { background: #f44336; }
+    .btn-clear:hover { background: #d32f2f; }
+    .btn-mark { background: var(--color-marked); }
+    .btn-mark:hover { background: #7b1fa2; }
+    .btn-save { background: var(--primary-blue); margin-left: auto; }
+    .btn-save:hover { background: #1565c0; }
+
+    /* Palette Section */
+    .palette-section { width: 320px; background: var(--surface-color); border-left: 1px solid var(--border-color); display: flex; flex-direction: column; transition: transform 0.3s ease; flex-shrink: 0; }
+    .palette-header { padding: 15px; border-bottom: 1px solid var(--border-color); font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+    .palette-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; padding: 15px; overflow-y: auto; }
+    .q-bubble { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 0.9rem; color: #fff; background: var(--color-not-visited); border: 2px solid transparent; }
+    .q-bubble.active { border-color: var(--primary-cyan); transform: scale(1.1); box-shadow: 0 0 8px var(--primary-cyan); }
+    
+    .status-0 { background: var(--color-not-visited); color: #000; } 
+    .status-1 { background: var(--color-not-answered); } 
+    .status-2 { background: var(--color-answered); } 
+    .status-3 { background: var(--color-marked); } 
+    .status-4 { background: var(--color-marked); position: relative; } 
+    .status-4::after { content: ''; position: absolute; bottom: 2px; right: 2px; width: 8px; height: 8px; background: var(--color-answered); border-radius: 50%; border: 1px solid #fff; }
+
+    .legend { padding: 15px; font-size: 0.8rem; border-top: 1px solid var(--border-color); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .legend-item { display: flex; align-items: center; gap: 5px; }
+    .legend-box { width: 15px; height: 15px; border-radius: 3px; }
+    .btn-submit-desktop { background: var(--color-answered); width: 100%; padding: 12px; }
+
+    /* Custom Modals (No native alerts) */
+    .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 2000; justify-content: center; align-items: center; padding: 20px; }
+    .modal-content { background: var(--surface-color); padding: 30px; border-radius: 10px; width: 100%; max-width: 500px; border: 1px solid var(--border-color); text-align: center; box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
+    .modal-content h2 { color: var(--primary-cyan); margin-bottom: 20px; }
+    .modal-actions { display: flex; justify-content: center; gap: 15px; margin-top: 25px; }
+    
+    /* Results View */
+    .results-container { max-width: 900px; margin: auto; padding: 40px 20px; text-align: center; overflow-y: auto; width: 100%; }
+    .result-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin: 30px 0; }
+    .stat-box { background: #2a2a2a; padding: 20px; border-radius: 8px; border-bottom: 4px solid #666; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .stat-box.st-score { border-color: var(--primary-cyan); grid-column: span 2; }
+    .stat-box.st-correct { border-color: var(--color-answered); }
+    .stat-box.st-wrong { border-color: var(--color-not-answered); }
+    .stat-box h3 { font-size: 2.5rem; margin-bottom: 5px; }
+    .stat-box.st-score h3 { font-size: 3.5rem; color: var(--primary-cyan); }
+    
+    /* Tabbed Review Section */
+    #detailed-review-section { display: none; margin-top: 40px; }
+    .review-tabs { display: flex; gap: 10px; margin-bottom: 20px; justify-content: center; flex-wrap: wrap; }
+    .tab-btn { background: #2a2a2a; border: 1px solid var(--border-color); color: var(--text-secondary); padding: 12px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; flex: 1; min-width: 110px; text-align: center; transition: 0.2s; }
+    .tab-btn:hover { background: #333; }
+    .tab-btn.active { color: #fff; border-bottom: 3px solid; }
+    .tab-btn[data-tab="correct"].active { border-color: var(--color-answered); background: rgba(76, 175, 80, 0.1); }
+    .tab-btn[data-tab="wrong"].active { border-color: var(--color-not-answered); background: rgba(244, 67, 54, 0.1); }
+    .tab-btn[data-tab="unattempted"].active { border-color: var(--color-not-visited); background: rgba(158, 158, 158, 0.1); }
+    
+    .tab-content { display: none; text-align: left; }
+    .tab-content.active { display: block; }
+    
+    .review-item { padding: 20px; background: #2a2a2a; margin-bottom: 15px; border-radius: 8px; border-left: 5px solid var(--border-color); }
+    .review-item.correct { border-left-color: var(--color-answered); }
+    .review-item.wrong { border-left-color: var(--color-not-answered); }
+    .review-item.unattempted { border-left-color: var(--color-not-visited); }
+    
+    .answer-tag { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 0.85rem; font-weight: bold; margin-top: 10px; }
+    .tag-correct { background: rgba(76, 175, 80, 0.2); color: #81c784; border: 1px solid #4caf50; }
+    .tag-wrong { background: rgba(244, 67, 54, 0.2); color: #e57373; border: 1px solid #f44336; }
+    .tag-unattempted { background: rgba(158, 158, 158, 0.2); color: #e0e0e0; border: 1px solid #9e9e9e; }
+    
+    .explanation-box { margin-top: 12px; padding: 12px; background: #1e1e1e; border-radius: 5px; border-left: 3px solid var(--primary-cyan); font-size: 0.95rem; line-height: 1.5; color: #ddd; }
+
+    /* MOBILE SPECIFIC OVERRIDES */
+    @media (max-width: 768px) {
+        .mobile-top-bar { display: flex; }
+        .palette-section { position: absolute; top: 0; right: 0; height: 100%; transform: translateX(100%); z-index: 100; box-shadow: -5px 0 15px rgba(0,0,0,0.5); }
+        .palette-section.open { transform: translateX(0); }
+        
+        .result-grid { grid-template-columns: 1fr; }
+        .stat-box.st-score { grid-column: span 1; }
+        
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            padding: 10px;
+            padding-bottom: max(10px, env(safe-area-inset-bottom));
+        }
+        .btn-save { grid-column: span 2; margin-left: 0; padding: 15px; font-size: 1.1rem; order: 1; }
+        .btn-mark { order: 2; padding: 12px; }
+        .btn-clear { order: 3; padding: 12px; }
+        .btn-prev { grid-column: span 2; order: 4; padding: 12px; }
+    }
+</style>
+</head>
+<body>
+
+<!-- VIEW 1: Landing Page -->
+<div id="view-landing" class="view active">
+    <div class="landing-container">
+        <h1>GUPTA AND POST GUPTA </h1>
+        <div class="instructions">
+            <h3>📝 Instructions:</h3>
+            <ul>
+                <li><strong>Total Questions:</strong> 100 (Bilingual: English & Tamil).</li>
+                <li><strong>Time Allotted:</strong> 30 Minutes.</li>
+                <li><strong>Marking Scheme:</strong> +1 mark for correct answers, <strong>-0.33 marks</strong> for incorrect answers.</li>
+                <li>Questions are shuffled automatically for every attempt.</li>
+                <li>Use the Question Palette to navigate. You can Mark questions for review.</li>
+                <li>Ensure you have a stable connection. Do not refresh the page during the exam.</li>
+            </ul>
+        </div>
+        <button class="start-btn" onclick="startQuiz()">I am ready to begin</button>
+    </div>
+</div>
+
+<!-- VIEW 2: Main Quiz -->
+<div id="view-quiz" class="view">
+    
+    <div class="header">
+        <h1>GUPTA AND POST GUPTA</h1>
+        <div class="timer-container" id="timer">30:00</div>
+    </div>
+
+    <!-- Mobile Explicit Top Bar -->
+    <div class="mobile-top-bar">
+        <button class="btn-toggle-top" onclick="togglePalette()">☰ Question Palette</button>
+        <button class="btn-submit-top" onclick="showSubmitConfirm()">Submit Exam</button>
+    </div>
+
+    <div class="main-container">
+        
+        <!-- Question Panel (Scrollable content + Fixed Footer) -->
+        <div class="quiz-left-panel">
+            
+            <div class="question-scroll-area">
+                <div class="q-header">
+                    <span id="q-no">Question 1</span>
+                    <span style="color: var(--text-secondary); font-size: 0.9rem;">Negative Marks: -0.33</span>
+                </div>
+                
+                <div class="question-text" id="q-text-en">Loading...</div>
+                <div class="question-tamil" id="q-text-ta">ஏற்றுகிறது...</div>
+                
+                <div class="options-list" id="options-container"></div>
+            </div>
+            
+            <!-- Fixed Action Buttons Footer -->
+            <div class="action-buttons">
+                <button class="btn btn-save" onclick="saveAndNext()">Save & Next ►</button>
+                <button class="btn btn-mark" onclick="markAndNext()">Mark & Next</button>
+                <button class="btn btn-clear" onclick="clearResponse()">Clear</button>
+                <button class="btn btn-prev" onclick="prevQuestion()">◄ Previous</button>
+            </div>
+            
+        </div>
+        
+        <!-- Collapsible Palette -->
+        <div class="palette-section" id="palette">
+            <div class="palette-header">
+                <span>Question Palette</span>
+                <button onclick="togglePalette()" class="btn btn-prev" style="padding: 5px; display: none;" id="close-palette-btn">X</button>
+            </div>
+            <div class="palette-grid" id="palette-grid"></div>
+            <div class="legend">
+                <div class="legend-item"><div class="legend-box status-2"></div> Answered</div>
+                <div class="legend-item"><div class="legend-box status-1"></div> Not Answered</div>
+                <div class="legend-item"><div class="legend-box status-0"></div> Not Visited</div>
+                <div class="legend-item"><div class="legend-box status-3"></div> Marked</div>
+                <div class="legend-item"><div class="legend-box status-4"></div> Ans & Marked</div>
+            </div>
+            <div style="padding: 15px;">
+                <button class="btn btn-submit btn-submit-desktop" onclick="showSubmitConfirm()">SUBMIT EXAM</button>
+            </div>
+        </div>
+        
+    </div>
+</div>
+
+<!-- Custom Confirmation Modal -->
+<div class="modal-overlay" id="confirm-modal">
+    <div class="modal-content">
+        <h2>Submit Exam?</h2>
+        <p>Are you sure you want to submit? You will not be able to change your answers.</p>
+        <p id="unanswered-warning" style="color: var(--color-not-answered); margin-top: 10px; font-weight: bold; display: none;"></p>
+        <div class="modal-actions">
+            <button class="btn btn-prev" onclick="closeSubmitConfirm()">No, Go Back</button>
+            <button class="btn btn-submit" style="width: auto; margin-top: 0; padding: 10px 20px;" onclick="submitExam()">Yes, Submit</button>
+        </div>
+    </div>
+</div>
+
+<!-- VIEW 3: Results & Review -->
+<div id="view-results" class="view">
+    <div class="results-container">
+        <h1 style="color: var(--primary-cyan); font-size: 2.2rem; margin-bottom: 20px;">Exam Submitted Successfully</h1>
+        
+        <div class="result-grid">
+            <div class="stat-box st-score">
+                <div>Final Score</div>
+                <h3 id="res-score">0.00</h3>
+                <div style="color: var(--text-secondary); font-size: 0.9rem;" id="out-of-text">(Out of 100)</div>
+            </div>
+            <div class="stat-box st-correct">
+                <h3 id="res-correct">0</h3>
+                <div>Correct</div>
+            </div>
+            <div class="stat-box st-wrong">
+                <h3 id="res-wrong">0</h3>
+                <div>Incorrect</div>
+            </div>
+        </div>
+        
+        <p style="font-size: 1.1rem; color: var(--text-secondary); margin-bottom: 25px;">Unattempted Questions: <strong id="res-unattempted" style="color: #fff;">0</strong></p>
+        
+        <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;" id="post-exam-actions">
+            <button class="btn btn-save" onclick="showDetailedReview()">View Detailed Review</button>
+            <button class="btn btn-prev" onclick="location.reload()">Restart Quiz</button>
+        </div>
+        
+        <!-- 3-Section Tabbed Review -->
+        <div id="detailed-review-section">
+            <h2 style="margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">Test Review</h2>
+            
+            <div class="review-tabs">
+                <button class="tab-btn" data-tab="correct" onclick="switchTab('correct')">Correct (<span id="tab-count-correct">0</span>)</button>
+                <button class="tab-btn" data-tab="wrong" onclick="switchTab('wrong')">Incorrect (<span id="tab-count-wrong">0</span>)</button>
+                <button class="tab-btn" data-tab="unattempted" onclick="switchTab('unattempted')">Unattempted (<span id="tab-count-unattempted">0</span>)</button>
+            </div>
+            
+            <div id="review-content-correct" class="tab-content"></div>
+            <div id="review-content-wrong" class="tab-content"></div>
+            <div id="review-content-unattempted" class="tab-content"></div>
+        </div>
+        
+    </div>
+</div>
+
+<script>
+const baseQuizData = [
+    // ================= 30 GUPTA ERA & VAKATAKA STANDARD MCQS (Q1 - Q30) =================
+    // Block 1 (0, 1, 2, 3)
+    // 1 (a: 0)
+    {
+        qE: "Who was the founder of the Gupta Dynasty?",
+        qT: "குப்த வம்சத்தை நிறுவியவர் யார்?",
+        oE: ["Sri Gupta", "Ghatotkacha", "Chandragupta I", "Samudragupta"],
+        oT: ["ஸ்ரீ குப்தர்", "கடோத்கஜர்", "முதலாம் சந்திரகுப்தர்", "சமுத்திரகுப்தர்"],
+        a: 0,
+        exp: "Sri Gupta founded the Gupta Dynasty (320 AD–543 AD), and his son was Ghatotkacha."
+    },
+    // 2 (a: 1)
+    {
+        qE: "Which Gupta ruler married the Lichchhavi princess Kumaradevi and started the Gupta Era in 319–320 AD?",
+        qT: "லிச்சாவி இளவரசி குமாரதேவியை மணந்து கி.பி. 319–320-இல் குப்த சகாப்தத்தைத் தொடங்கிய குப்த மன்னர் யார்?",
+        oE: ["Sri Gupta", "Chandragupta I", "Samudragupta", "Chandragupta II"],
+        oT: ["ஸ்ரீ குப்தர்", "முதலாம் சந்திரகுப்தர்", "சமுத்திரகுப்தர்", "இரண்டாம் சந்திரகுப்தர்"],
+        a: 1,
+        exp: "Chandragupta I (319–335 AD) took the title Maharajadhiraja, married Kumaradevi, started the Gupta Era, and introduced gold coins called Dinars."
+    },
+    // 3 (a: 2)
+    {
+        qE: "Who composed the 'Prayag Prasasti' (Allahabad Pillar Inscription) recording the reign and conquests of Samudragupta?",
+        qT: "சமுத்திரகுப்தரின் ஆட்சி மற்றும் வெற்றிகளைப் பதிவு செய்யும் 'பிரயாக் பிரசஸ்தி' (அலகாபாத் தூண் கல்வெட்டு) நூலை இயற்றியவர் யார்?",
+        oE: ["Kalidasa", "Amarsimha", "Harisena", "Banabhatta"],
+        oT: ["காளிதாசர்", "அமரசிம்மர்", "ஹரிசேனர்", "பாணபட்டர்"],
+        a: 2,
+        exp: "Samudragupta's court poet Harisena composed the Prayag Prasasti."
+    },
+    // 4 (a: 3)
+    {
+        qE: "Which historian gave Samudragupta the famous title 'Napoleon of India'?",
+        qT: "சமுத்திரகுப்தருக்கு 'இந்தியாவின் நெப்போலியன்' என்ற புகழ்பெற்ற பட்டத்தை வழங்கிய வரலாற்றாசிரியர் யார்?",
+        oE: ["James Mill", "Alexander Cunningham", "John Marshall", "V. A. Smith"],
+        oT: ["ஜேம்ஸ் மில்", "அலெக்சாண்டர் கன்னிங்ஹாம்", "ஜான் மார்ஷல்", "வி. ஏ. ஸ்மித்"],
+        a: 3,
+        exp: "V. A. Smith titled Samudragupta the 'Napoleon of India' because he remained undefeated in battles."
+    },
+
+    // Block 2 (2, 0, 3, 1)
+    // 5 (a: 2)
+    {
+        qE: "To which Buddhist king of Ceylon (Sri Lanka) did Samudragupta grant permission to build a monastery at Bodh Gaya?",
+        qT: "புத்தகயாவில் ஒரு மடாலயம் கட்ட சமுத்திரகுப்தர் எந்த இலங்கை பௌத்த மன்னருக்கு அனுமதி வழங்கினார்?",
+        oE: ["Rudrasena II", "Dhruvasena II", "Meghavarman", "Pravarasena"],
+        oT: ["இரண்டாம் ருத்ரசேனர்", "இரண்டாம் துருவசேனர்", "மேகவர்மன்", "பிரவரசேனர்"],
+        a: 2,
+        exp: "Samudragupta granted permission to Meghavarman of Ceylon to build a Buddhist monastery in Bodh Gaya."
+    },
+    // 6 (a: 0)
+    {
+        qE: "Which musical instrument is Samudragupta depicted playing on his gold coins?",
+        qT: "சமுத்திரகுப்தர் தனது தங்க நாணயங்களில் எந்த இசைக்கருவியை வாசிப்பது போல் சித்தரிக்கப்பட்டுள்ளார்?",
+        oE: ["Veena", "Sitar", "Flute", "Tabla"],
+        oT: ["வீணை", "சிதார்", "புல்லாங்குழல்", "தபேலா"],
+        a: 0,
+        exp: "Samudragupta, who took the title Kaviraja, is shown playing the Veena on his coins."
+    },
+    // 7 (a: 3)
+    {
+        qE: "Who was the first Gupta ruler to introduce silver coins after his victory over the Sakas?",
+        qT: "சாகர்களை வென்ற பிறகு வெள்ளி நாணயங்களை அறிமுகப்படுத்திய முதல் குப்த மன்னர் யார்?",
+        oE: ["Chandragupta I", "Samudragupta", "Kumaragupta I", "Chandragupta II"],
+        oT: ["முதலாம் சந்திரகுப்தர்", "சமுத்திரகுப்தர்", "முதலாம் குமாரகுப்தர்", "இரண்டாம் சந்திரகுப்தர்"],
+        a: 3,
+        exp: "Chandragupta II (380–415 AD) took the title Vikramaditya and was the first Gupta ruler to introduce silver coins after defeating the Sakas."
+    },
+    // 8 (a: 1)
+    {
+        qE: "Which Chinese traveller visited India during the reign of Chandragupta II?",
+        qT: "இரண்டாம் சந்திரகுப்தரின் ஆட்சிக் காலத்தில் இந்தியாவிற்கு வருகை தந்த சீனப் பயணி யார்?",
+        oE: ["Hiuen-Tsang", "Fa-Hien", "I-Tsing", "Marco Polo"],
+        oT: ["யுவான் சுவாங்", "ஃபாஹியான்", "இட்சிங்", "மார்க்கோ போலோ"],
+        a: 1,
+        exp: "Fa-Hien, the first Chinese traveller to India, visited during Chandragupta II's reign."
+    },
+
+    // Block 3 (1, 3, 0, 2)
+    // 9 (a: 1)
+    {
+        qE: "What was the original location of the famous Mehrauli Iron Pillar before it was moved to Delhi?",
+        qT: "டெல்லிக்குக் கொண்டு வரப்படுவதற்கு முன்பு புகழ்பெற்ற மெஹ்ராலி இரும்புத் தூணின் அசல் இருப்பிடம் எது?",
+        oE: ["Prayaga", "Vidisha", "Ujjain", "Pataliputra"],
+        oT: ["பிரயாகை", "விதிஷா", "உஜ்ஜைன்", "பாடலிபுத்திரம்"],
+        a: 1,
+        exp: "The original location of the Mehrauli Iron Pillar was Vidisha, Madhya Pradesh."
+    },
+    // 10 (a: 3)
+    {
+        qE: "Who among the Navratnas of Chandragupta II's court was a famous physician?",
+        qT: "இரண்டாம் சந்திரகுப்தரின் அரசவையில் இருந்த நவரத்தினங்களில் புகழ்பெற்ற மருத்துவர் யார்?",
+        oE: ["Amarsimha", "Varahamihira", "Sanku", "Dhanvantari"],
+        oT: ["அமரசிம்மர்", "வராகமிகிரர்", "சங்கு", "தன்வந்திரி"],
+        a: 3,
+        exp: "Dhanvantari was the physician, Amarsimha the lexicographer, Varahamihira the astronomer, and Sanku the architect."
+    },
+    // 11 (a: 0)
+    {
+        qE: "Who authored the famous 5th-century play 'Mrichchhakatika' (The Little Clay Cart), a love story of Charudatta and Vasantasena?",
+        qT: "சாருதத்தன் மற்றும் வசந்தசேனாவின் காதல் கதையான 'மிருச்சகடிகம்' என்ற 5-ஆம் நூற்றாண்டு நாடகத்தை எழுதியவர் யார்?",
+        oE: ["Sudraka", "Kalidasa", "Amarsimha", "Varahamihira"],
+        oT: ["சூத்ரகர்", "காளிதாசர்", "அமரசிம்மர்", "வராகமிகிரர்"],
+        a: 0,
+        exp: "Sudraka wrote Mrichchhakatika in the 5th century AD."
+    },
+    // 12 (a: 2)
+    {
+        qE: "Who wrote the astronomical treatise 'Panchasiddhantika' in the court of Chandragupta II?",
+        qT: "இரண்டாம் சந்திரகுப்தரின் அரசவையில் 'பஞ்சசித்தாந்திகா' என்ற வானியல் நூலை எழுதியவர் யார்?",
+        oE: ["Vararuchi", "Vatalbhatta", "Varahamihira", "Kahapanaka"],
+        oT: ["வரருசி", "வேதாளபட்டர்", "வராகமிகிரர்", "கஹபணகர்"],
+        a: 2,
+        exp: "Varahamihira wrote Panchasiddhantika, Amarsimha wrote Amarkosh, and Vatalbhatta wrote Niti-Pradipa and Mantra Shastra."
+    },
+
+    // Block 4 (3, 2, 1, 0)
+    // 13 (a: 3)
+    {
+        qE: "Which Gupta ruler founded Nalanda University?",
+        qT: "நாளந்தா பல்கலைக்கழகத்தை நிறுவிய குப்த மன்னர் யார்?",
+        oE: ["Chandragupta II", "Samudragupta", "Skandagupta I", "Kumaragupta I"],
+        oT: ["இரண்டாம் சந்திரகுப்தர்", "சமுத்திரகுப்தர்", "முதலாம் ஸ்கந்தகுப்தர்", "முதலாம் குமாரகுப்தர்"],
+        a: 3,
+        exp: "Kumaragupta I, son of Chandragupta II, founded Nalanda University (later destroyed by Bakhtiyar Khilji)."
+    },
+    // 14 (a: 2)
+    {
+        qE: "Which Gupta ruler successfully resisted the Hun invasions, repaired the Sudarshan Lake, and moved his capital to Ayodhya?",
+        qT: "ஹூணர்களின் படையெடுப்பை வெற்றிகரமாகத் தடுத்து, சுதர்சன ஏரியைச் சீரமைத்து, தலைநகரை அயோத்திக்கு மாற்றிய குப்த மன்னர் யார்?",
+        oE: ["Kumaragupta I", "Chandragupta II", "Skandagupta I", "Bhanugupta"],
+        oT: ["முதலாம் குமாரகுப்தர்", "இரண்டாம் சந்திரகுப்தர்", "முதலாம் ஸ்கந்தகுப்தர்", "பானுகுப்தர்"],
+        a: 2,
+        exp: "Skandagupta I resisted the Huns (recorded in the Bhitari Pillar Inscription, Ghazipur, UP), repaired Sudarshan Lake, and renamed Saketa as Ayodhya."
+    },
+    // 15 (a: 1)
+    {
+        qE: "In the decentralised Gupta administration, what were the provinces and their provincial governors called respectively?",
+        qT: "பரவலாக்கப்பட்ட குப்த நிர்வாகத்தில் மாகாணங்கள் மற்றும் அவற்றின் ஆளுநர்கள் முறையே எவ்வாறு அழைக்கப்பட்டனர்?",
+        oE: ["Vishayas and Vishayapatis", "Bhuktis and Uparikas", "Vithis and Nagarpatis", "Gramas and Gramikas"],
+        oT: ["விஷயங்கள் மற்றும் விஷயபதிகள்", "புக்திகள் மற்றும் உபரிகர்கள்", "வீதிகள் மற்றும் நகரபதிகள்", "கிராமங்கள் மற்றும் கிராமிகர்கள்"],
+        a: 1,
+        exp: "Provinces were called Bhuktis under Uparikas; districts were Vishayas under Vishayapatis; Vithis were under Nagarpatis; villages under Gramikas."
+    },
+    // 16 (a: 0)
+    {
+        qE: "In the Gupta-period 'Adhisthana Adhikarana' (mentioned in Damodarpur copper plates of Bengal), who was the 'Prathama Kulika'?",
+        qT: "வங்காளத்தின் தாமோதர்பூர் செப்பேடுகளில் குறிப்பிடப்பட்டுள்ள 'அதிஷ்டான அதிகாரணா' நிர்வாகத்தில் 'பிரதம குலிகா' என்பவர் யார்?",
+        oE: ["Chief Artisan", "Caravan Leader", "Representative of Merchants Guild", "Record Keeping Official"],
+        oT: ["தலைமைக் கைவினைஞர்", "வணிகக் குழுத் தலைவர்", "வணிகர் சங்கப் பிரதிநிதி", "ஆவணப் பதிவாளர்"],
+        a: 0,
+        exp: "Prathama Kulika was the Chief Artisan, Sarthava was Caravan Leader, Sresthin was Merchants Guild representative, and Lekhaka/Pustapala was the record keeper."
+    },
+
+    // Block 5 (0, 2, 1, 3)
+    // 17 (a: 0)
+    {
+        qE: "Which important Gupta post—held by Harisena—was the officer of war and peace?",
+        qT: "ஹரிசேனர் வகித்த குப்த நிர்வாகத்தின் போர் மற்றும் அமைதிக்கான அதிகாரிப் பதவி எது?",
+        oE: ["Sandhivigrahika", "Mahadanda Nayaka", "Nagara Shresthi", "Kumaramatya"],
+        oT: ["சந்திவிக்ரஹிகா", "மகாதண்ட நாயக்கர்", "நகர சிரேஷ்டி", "குமாரமாத்யர்"],
+        a: 0,
+        exp: "Sandhivigrahika was the officer of war and peace; Mahadanda Nayaka was Minister of Justice; Nagara Shresthi was Chief Banker (the one post Harisena did not hold)."
+    },
+    // 18 (a: 2)
+    {
+        qE: "In the Gupta taxation system, what was 'Vishti'?",
+        qT: "குப்தர்களின் வரி விதிப்பு முறையில் 'விஷ்டி' என்பது எதைக் குறித்தது?",
+        oE: ["Tax on water", "Tax on plough owners", "Form of forced labour", "Emergency tax"],
+        oT: ["நீர் வரி", "கலப்பை வைத்திருப்போர் வரி", "கட்டாய உழைப்பு முறை", "அவசரகால வரி"],
+        a: 2,
+        exp: "Vishti was a form of forced labour, Halivarika was plough tax, Udakabhaga was water tax, and Chikara was emergency tax."
+    },
+    // 19 (a: 1)
+    {
+        qE: "What fraction of agricultural produce was collected from cultivators as 'Bhaga' during the Gupta Empire?",
+        qT: "குப்தப் பேரரசில் விவசாயிகளிடமிருந்து 'பாகா' வரியாக வேளாண் உற்பத்தியில் எத்தனை பங்கு வசூலிக்கப்பட்டது?",
+        oE: ["1/4th", "1/6th", "1/8th", "1/10th"],
+        oT: ["1/4 பங்கு", "1/6 பங்கு", "1/8 பங்கு", "1/10 பங்கு"],
+        a: 1,
+        exp: "Bhaga was 1/6th of the agricultural produce paid by cultivators."
+    },
+    // 20 (a: 3)
+    {
+        qE: "Which inscription of Bhanugupta in Madhya Pradesh provides the first known inscriptional evidence of the practice of Sati (5th century CE)?",
+        qT: "கி.பி. 5-ஆம் நூற்றாண்டில் சதி (உடன்கட்டை ஏறுதல்) வழக்கத்திற்கான முதல் கல்வெட்டுச் சான்றைத் தரும் மத்தியப் பிரதேசக் கல்வெட்டு எது?",
+        oE: ["Prayag Prasasti", "Mehrauli Iron Pillar", "Bhitari Pillar Inscription", "Eran Pillar Inscription"],
+        oT: ["பிரயாக் பிரசஸ்தி", "மெஹ்ராலி இரும்புத் தூண்", "பிதாரி தூண் கல்வெட்டு", "எரான் தூண் கல்வெட்டு"],
+        a: 3,
+        exp: "The Eran Pillar Inscription of Bhanugupta (Madhya Pradesh) is the first known inscriptional evidence of Sati."
+    },
+
+    // Block 6 (1, 0, 3, 2)
+    // 21 (a: 1)
+    {
+        qE: "Where is the famous Gupta-era brick temple known as 'Bhitargaon Temple' located?",
+        qT: "குப்தர் காலப் புகழ்பெற்ற செங்கல் கோயிலான 'பிதர்கான் கோயில்' எங்கு அமைந்துள்ளது?",
+        oE: ["Madhya Pradesh", "Uttar Pradesh", "Bihar", "Gujarat"],
+        oT: ["மத்தியப் பிரதேசம்", "உத்தரப் பிரதேசம்", "பீகார்", "குஜராத்"],
+        a: 1,
+        exp: "Bhitargaon Temple (one of the oldest brick temples) and Dasavatara Temple (Deogarh, Lalitpur) are both located in Uttar Pradesh."
+    },
+    // 22 (a: 0)
+    {
+        qE: "Who founded the Vakataka Dynasty, contemporaries of the Guptas who ruled in Central and Southern India?",
+        qT: "குப்தர்களின் சமகாலத்தவர்களாக மத்திய மற்றும் தென்னிந்தியாவை ஆண்ட வாகாடக வம்சத்தை நிறுவியவர் யார்?",
+        oE: ["Vindhyashakti", "Pravarasena", "Rudrasena II", "Harishena"],
+        oT: ["விந்தியசக்தி", "பிரவரசேனர்", "இரண்டாம் ருத்ரசேனர்", "ஹரிசேனர்"],
+        a: 0,
+        exp: "Vindhyashakti founded the Vakataka Dynasty (capitals: Nandivardhana and Pravarapura); they were feudatories of Satavahanas and called Vindhyakas in Puranas."
+    },
+    // 23 (a: 3)
+    {
+        qE: "Under the patronage of which Vakataka king were the rock-cut Buddhist Viharas and Chaityas of the Ajanta Caves built?",
+        qT: "எந்த வாகாடக மன்னரின் ஆதரவில் அஜந்தா குகைகளின் குடைவரை பௌத்த விகாரங்கள் மற்றும் சைத்தியங்கள் கட்டப்பட்டன?",
+        oE: ["Vindhyashakti", "Pravarasena", "Rudrasena II", "Harishena"],
+        oT: ["விந்தியசக்தி", "பிரவரசேனர்", "இரண்டாம் ருத்ரசேனர்", "ஹரிசேனர்"],
+        a: 3,
+        exp: "The Ajanta Caves' Buddhist Viharas and Chaityas were built under the patronage of Vakataka king Harishena."
+    },
+    // 24 (a: 2)
+    {
+        qE: "Which ruler of Malwa killed the Huns and subsequently contributed to the decline of the Gupta rulers?",
+        qT: "ஹூணர்களைக் கொன்று பின்னர் குப்த ஆட்சியாளர்களின் வீழ்ச்சிக்குக் காரணமாக இருந்த மால்வா ஆட்சியாளர் யார்?",
+        oE: ["Devagupta", "Shashanka", "Yashodharman", "Pulakeshin II"],
+        oT: ["தேவகுப்தர்", "சசாங்கர்", "யசோதர்மன்", "இரண்டாம் புலிகேசி"],
+        a: 2,
+        exp: "Yashodharman of Malwa defeated the Huns and Gupta rulers, accelerating the decline of the Gupta Empire."
+    },
+
+    // Block 7 (3, 1, 2, 0)
+    // 25 (a: 3)
+    {
+        qE: "How many Puranas are there in total, traditionally attributed to Sage Vyasa?",
+        qT: "வியாச முனிவரால் எழுதப்பட்டதாகக் கருதப்படும் புராணங்களின் மொத்த எண்ணிக்கை எவ்வளவு?",
+        oE: ["12", "14", "16", "18"],
+        oT: ["12", "14", "16", "18"],
+        a: 3,
+        exp: "There are 18 Puranas, compiled between the 3rd and 10th century AD."
+    },
+    // 26 (a: 1)
+    {
+        qE: "Chandragupta II formed a matrimonial alliance with the Vakatakas by marrying his daughter Prabhavati Gupta to which prince?",
+        qT: "இரண்டாம் சந்திரகுப்தர் தனது மகள் பிரபாவதி குப்தாவை எந்த வாகாடக இளவரசருக்குத் திருமணம் செய்து வைத்தார்?",
+        oE: ["Pravarasena", "Rudrasena II", "Vindhyashakti", "Harishena"],
+        oT: ["பிரவரசேனர்", "இரண்டாம் ருத்ரசேனர்", "விந்தியசக்தி", "ஹரிசேனர்"],
+        a: 1,
+        exp: "Prabhavati Gupta married Vakataka Prince Rudrasena II; after his death, she ruled indirectly under Gupta influence."
+    },
+    // 27 (a: 2)
+    {
+        qE: "Which of the following literary works was NOT written by Kalidasa?",
+        qT: "பின்வரும் இலக்கியப் படைப்புகளில் காளிதாசரால் எழுதப்படாத நூல் எது?",
+        oE: ["Abhigyan Shakuntalam", "Malvikagnimitra", "Mrichchhakatika", "Meghaduta"],
+        oT: ["அபிக்ஞான சாகுந்தலம்", "மாளவிகாக்னிமித்ரம்", "மிருச்சகடிகம்", "மேகதூதம்"],
+        a: 2,
+        exp: "Mrichchhakatika was written by Sudraka; Kalidasa wrote Abhigyan Shakuntalam, Malvikagnimitra, Raghuvamsa, Meghaduta, Kumar Sambhavam, and Ritusamhara."
+    },
+    // 28 (a: 0)
+    {
+        qE: "Which Vakataka ruler adorned the prestigious title of 'Samrat'?",
+        qT: "'சாம்ராட்' என்ற உயரிய பட்டத்தைச் சூடிக்கொண்ட வாகாடக மன்னர் யார்?",
+        oE: ["Pravarasena", "Vindhyashakti", "Rudrasena II", "Harishena"],
+        oT: ["பிரவரசேனர்", "விந்தியசக்தி", "இரண்டாம் ருத்ரசேனர்", "ஹரிசேனர்"],
+        a: 0,
+        exp: "Pravarasena was one of the greatest Vakataka rulers and adorned the title of 'Samrat'."
+    },
+
+    // Block 8 (2, 3, 0, 1) - 2 Gupta + 2 Post-Gupta Part 1
+    // 29 (a: 2)
+    {
+        qE: "Where is the famous Gupta-era Idol of Varaha (avatar of Lord Vishnu) built by Chandragupta II located?",
+        qT: "இரண்டாம் சந்திரகுப்தரால் கட்டப்பட்ட புகழ்பெற்ற வராக அவதாரச் சிலை எங்கு அமைந்துள்ளது?",
+        oE: ["Deogarh, Uttar Pradesh", "Bhitargaon, Uttar Pradesh", "Udaygiri, Madhya Pradesh", "Eran, Madhya Pradesh"],
+        oT: ["தியோகர், உத்தரப் பிரதேசம்", "பிதர்கான், உத்தரப் பிரதேசம்", "உதயகிரி, மத்தியப் பிரதேசம்", "எரான், மத்தியப் பிரதேசம்"],
+        a: 2,
+        exp: "The Idol of Varaha is located at Udaygiri, Vidisha, Madhya Pradesh."
+    },
+    // 30 (a: 3)
+    {
+        qE: "Which Gupta official in the Adhisthana Adhikarana functioned as a scribe?",
+        qT: "குப்தர் கால அதிஷ்டான அதிகாரணா நிர்வாகத்தில் எழுத்தராகப் பணியாற்றிய அதிகாரி யார்?",
+        oE: ["Dutaka", "Ayukta", "Sarthava", "Kayastha"],
+        oT: ["தூதகர்", "ஆயுக்தர்", "சார்த்தவாகர்", "காயஸ்தர்"],
+        a: 3,
+        exp: "Kayastha was the scribe, Dutaka was the messenger, and Ayukta was a general administrative officer."
+    },
+
+    // ================= 30 POST-GUPTA PART 1 STANDARD MCQS (Q31 - Q60) =================
+    // 31 (a: 0)
+    {
+        qE: "Who founded the Pushyabhuti (Vardhana) Dynasty with its initial capital at Thaneshwar in Haryana?",
+        qT: "ஹரியானாவின் தானேஷ்வரைத் தலைநகராகக் கொண்டு புஷ்யபூதி (வர்தன) வம்சத்தை நிறுவியவர் யார்?",
+        oE: ["Pushyabhuti", "Prabhakarvardhana", "Rajyavardhana", "Harshavardhana"],
+        oT: ["புஷ்யபூதி", "பிரபாகரவர்தனர்", "ராஜ்யவர்தனர்", "ஹர்ஷவர்தனர்"],
+        a: 0,
+        exp: "Pushyabhuti founded the Vardhana Dynasty at Thaneshwar; Harshavardhana later ruled from Kannauj."
+    },
+    // 32 (a: 1)
+    {
+        qE: "Who founded the Maitraka Dynasty with its capital at Vallabhi in Gujarat?",
+        qT: "குஜராத்தின் வல்லபியைத் தலைநகராகக் கொண்டு மைத்ரக வம்சத்தை நிறுவியவர் யார்?",
+        oE: ["Dhruvasena II", "Bhatarka", "Grahavarman", "Ishanvarman"],
+        oT: ["இரண்டாம் துருவசேனர்", "பட்டாரகர்", "கிரஹவர்மன்", "ஈசானவர்மன்"],
+        a: 1,
+        exp: "Bhatarka founded the Maitraka Dynasty at Vallabhi, Gujarat."
+    },
+
+    // Block 9 (0, 3, 2, 1)
+    // 33 (a: 0)
+    {
+        qE: "On the banks of which river did Chalukya King Pulakeshin II defeat Harshavardhana in 618 AD?",
+        qT: "கி.பி. 618-இல் சாளுக்கிய மன்னர் இரண்டாம் புலிகேசி ஹர்ஷவர்தனரை எந்த ஆற்றின் கரையில் தோற்கடித்தார்?",
+        oE: ["Narmada River", "Godavari River", "Ganga River", "Kaveri River"],
+        oT: ["நர்மதா ஆறு", "கோதாவரி ஆறு", "கங்கை ஆறு", "காவிரி ஆறு"],
+        a: 0,
+        exp: "Pulakeshin II defeated Harshavardhana at the Battle of Narmada (618 AD) and took the title Dakshinapatheshwara."
+    },
+    // 34 (a: 3)
+    {
+        qE: "What title meaning 'Lord of North India' was given to Harshavardhana in Chalukyan inscriptions?",
+        qT: "சாளுக்கியக் கல்வெட்டுகளில் ஹர்ஷவர்தனருக்கு வழங்கப்பட்ட 'வட இந்தியாவின் அதிபதி' என்ற பொருள் கொண்ட பட்டம் எது?",
+        oE: ["Dakshinapatheshwara", "Vatapikonda", "Maharajadhiraja", "Sakalottarapathanatha"],
+        oT: ["தட்சிணாபதேஸ்வரர்", "வாதாபிகொண்டான்", "மகாராஜாதிராஜா", "சகலோத்தரபதநாதர்"],
+        a: 3,
+        exp: "Chalukyan inscriptions refer to Harshavardhana as 'Sakalottarapathanatha'."
+    },
+    // 35 (a: 2)
+    {
+        qE: "Who authored Harshavardhana's biography 'Harshacharita' as well as 'Kadambari'?",
+        qT: "ஹர்ஷவர்தனரின் வாழ்க்கை வரலாறான 'ஹர்ஷசரிதம்' மற்றும் 'காதம்பரி' ஆகிய நூல்களை எழுதியவர் யார்?",
+        oE: ["Harisena", "Ravikirti", "Banabhatta", "Kalidasa"],
+        oT: ["ஹரிசேனர்", "ரவிகீர்த்தி", "பாணபட்டர்", "காளிதாசர்"],
+        a: 2,
+        exp: "Harsha's court poet Banabhatta wrote Harshacharita and Kadambari, while Harsha himself wrote Ratnavali, Nagananda, and Priyadarshika."
+    },
+    // 36 (a: 1)
+    {
+        qE: "What is the title of the famous travelogue written by the Chinese traveller Hiuen-Tsang (Xuanzang) who stayed in India for about 15 years?",
+        qT: "இந்தியாவில் சுமார் 15 ஆண்டுகள் தங்கியிருந்த சீனப் பயணி யுவான் சுவாங் எழுதிய புகழ்பெற்ற பயணக் குறிப்பு நூலின் பெயர் என்ன?",
+        oE: ["Rihla", "Si-yu-ki", "Indica", "Fo-Kwo-Ki"],
+        oT: ["ரிஹ்லா", "சி-யு-கி", "இண்டிகா", "ஃபோ-க்வோ-கி"],
+        a: 1,
+        exp: "Hiuen-Tsang wrote 'Si-yu-ki' (Records of the Western World) under Harshavardhana's patronage."
+    },
+
+    // Block 10 (1, 2, 0, 3)
+    // 37 (a: 1)
+    {
+        qE: "Harshavardhana's five-yearly assembly at Prayag (confluence of Ganga, Yamuna, and Saraswati) is considered the first historical evidence of which festival?",
+        qT: "கங்கை, யமுனை, சரஸ்வதி சங்கமிக்கும் பிரயாகையில் ஹர்ஷவர்தனர் ஐந்து ஆண்டுகளுக்கு ஒருமுறை நடத்திய சபை எந்த விழாவின் முதல் வரலாற்றுச் சான்றாகக் கருதப்படுகிறது?",
+        oE: ["Pongal", "Kumbh Mela", "Mahashivaratri", "Diwali"],
+        oT: ["பொங்கல்", "கும்பமேளா", "மகாசிவராத்திரி", "தீபாவளி"],
+        a: 1,
+        exp: "Harsha's 5-yearly assembly at Prayag is regarded as the origin and first historical evidence of the Kumbh."
+    },
+    // 38 (a: 2)
+    {
+        qE: "Who founded the Eastern Chalukya Dynasty with its capital at Vengi?",
+        qT: "வெங்கியைத் தலைநகராகக் கொண்டு கீழைச் சாளுக்கிய வம்சத்தை நிறுவியவர் யார்?",
+        oE: ["Jayasimha", "Pulakeshin I", "Kubja Vishnuvardhana", "Tailapa II"],
+        oT: ["ஜெயசிம்மன்", "முதலாம் புலிகேசி", "குப்ஜ விஷ்ணுவர்தனர்", "இரண்டாம் தைலப்பர்"],
+        a: 2,
+        exp: "Kubja Vishnuvardhana founded the Eastern Chalukyas of Vengi, Jayasimha founded the Badami Chalukyas, and Tailapa II founded the Western Chalukyas of Kalyani."
+    },
+    // 39 (a: 0)
+    {
+        qE: "Who founded the Kadamba Dynasty of Banavasi in 345 AD?",
+        qT: "கி.பி. 345-இல் வனவாசியின் கடம்ப வம்சத்தை நிறுவியவர் யார்?",
+        oE: ["Mayur Sharma", "Simha Vishnu", "Vindhyashakti", "Vasisthiputra Sri Chamtamula"],
+        oT: ["மயூர சர்மா", "சிம்மவிஷ்ணு", "விந்தியசக்தி", "வசிஷ்டபுத்திர ஸ்ரீ சாந்தமூலர்"],
+        a: 0,
+        exp: "Mayur Sharma founded the Kadamba Dynasty (capital: Vaijayantipura) in 345 AD; the Chalukyas were initially their feudatories."
+    },
+    // 40 (a: 3)
+    {
+        qE: "Which Pallava king defeated Pulakeshin II in the Battle of Vatapi (642 AD) and assumed the title 'Vatapikonda'?",
+        qT: "கி.பி. 642 வாதாபி போரில் இரண்டாம் புலிகேசியைத் தோற்கடித்து 'வாதாபிகொண்டான்' என்ற பட்டத்தைப் பெற்ற பல்லவ மன்னர் யார்?",
+        oE: ["Simha Vishnu", "Mahendravarman I", "Narasimhavarman II", "Narasimhavarman I"],
+        oT: ["சிம்மவிஷ்ணு", "முதலாம் மகேந்திரவர்மன்", "இரண்டாம் நரசிம்மவர்மன்", "முதலாம் நரசிம்மவர்மன்"],
+        a: 3,
+        exp: "Narasimhavarman I (nicknamed Mahamalla) defeated Pulakeshin II in 642 AD and took the title Vatapikonda."
+    },
+
+    // Block 11 (2, 0, 1, 3)
+    // 41 (a: 2)
+    {
+        qE: "Which court poet of Pulakeshin II composed the famous Aihole Pillar Inscription?",
+        qT: "புகழ்பெற்ற ஐஹோளே தூண் கல்வெட்டை இயற்றிய இரண்டாம் புலிகேசியின் அரசவைப் புலவர் யார்?",
+        oE: ["Harisena", "Banabhatta", "Ravikirti", "Jinasena"],
+        oT: ["ஹரிசேனர்", "பாணபட்டர்", "ரவிகீர்த்தி", "ஜினசேனர்"],
+        a: 2,
+        exp: "Ravikirti composed the Aihole Pillar Inscription at the Meguti Jain Temple, describing Pulakeshin II's achievements."
+    },
+    // 42 (a: 0)
+    {
+        qE: "Which Chalukyan architectural style is a hybrid blend of the North Indian Nagara style and the South Indian Dravida style?",
+        qT: "வட இந்திய நாகர பாணி மற்றும் தென்னிந்திய திராவிட பாணி ஆகிய இரண்டின் கலவையான சாளுக்கியக் கட்டிடக்கலை பாணி எது?",
+        oE: ["Vesara style", "Bhumija style", "Gothic style", "Kalinga style"],
+        oT: ["வேசர பாணி", "பூமிஜ பாணி", "கோதிக் பாணி", "கலிங்க பாணி"],
+        a: 0,
+        exp: "Vesara style combines features of both Nagara and Dravida temple architecture."
+    },
+    // 43 (a: 1)
+    {
+        qE: "Which temple in Gwalior is a famous 8th-century example of the 'Valabhi' type of Nagara Shikhara?",
+        qT: "நாகர சிகரத்தின் 'வல்லபி' வகைக்கு உதாரணமாக விளங்கும் குவாலியரில் உள்ள 8-ஆம் நூற்றாண்டு கோயில் எது?",
+        oE: ["Lakshmana Temple", "Teli Ka Mandir", "Lingaraj Temple", "Dasavatara Temple"],
+        oT: ["லட்சுமணர் கோயில்", "தேலி கா மந்திர்", "லிங்கராஜர் கோயில்", "தசாவதார கோயில்"],
+        a: 1,
+        exp: "Teli Ka Mandir in Gwalior is a Valabhi-type Nagara temple, while Lakshmana Temple in Khajuraho exemplifies Rekha Prasad and Phamsana."
+    },
+    // 44 (a: 3)
+    {
+        qE: "Who built the famous Sun Temple at Konark (known as the Black Pagoda) using Khondalite rocks?",
+        qT: "கோண்டலைட் பாறைகளைக் கொண்டு 'கருப்பு பகோடா' எனப்படும் கொனார்க் சூரியக் கோயிலைக் கட்டியவர் யார்?",
+        oE: ["Yayati Keshari", "Anantavarman Chodaganga Deva", "Raja Bhoja", "Narasimhadeva I"],
+        oT: ["யயாதி கேசரி", "அனந்தவர்மன் சோடகங்க தேவன்", "ராஜா போஜன்", "முதலாம் நரசிம்மதேவன்"],
+        a: 3,
+        exp: "Narasimhadeva I of the Eastern Ganga Dynasty built the Konark Sun Temple (Black Pagoda)."
+    },
+
+    // Block 12 (3, 0, 2, 1)
+    // 45 (a: 3)
+    {
+        qE: "Who built the Jagannath Temple at Puri (known as the White Pagoda)?",
+        qT: "'வெள்ளை பகோடா' என்று அழைக்கப்படும் பூரி ஜெகந்நாதர் கோயிலைக் கட்டியவர் யார்?",
+        oE: ["Narasimhadeva I", "Yayati Keshari", "Pulakeshin II", "Anantavarman Chodaganga Deva"],
+        oT: ["முதலாம் நரசிம்மதேவன்", "யயாதி கேசரி", "இரண்டாம் புலிகேசி", "அனந்தவர்மன் சோடகங்க தேவன்"],
+        a: 3,
+        exp: "Anantavarman Chodaganga Deva of the Eastern Ganga Dynasty built the Jagannath Temple (White Pagoda)."
+    },
+    // 46 (a: 0)
+    {
+        qE: "Which Somavamsi Dynasty ruler built the Lingaraj Temple in Odisha?",
+        qT: "ஒடிசாவில் உள்ள லிங்கராஜர் கோயிலைக் கட்டிய சோமவம்ச மன்னர் யார்?",
+        oE: ["Yayati Keshari", "Narasimhadeva I", "Anantavarman Chodaganga Deva", "Lakshmikarna"],
+        oT: ["யயாதி கேசரி", "முதலாம் நரசிம்மதேவன்", "அனந்தவர்மன் சோடகங்க தேவன்", "லட்சுமிகர்ணன்"],
+        a: 0,
+        exp: "Jajati / Yayati Keshari of the Somavamsi Dynasty built the Lingaraj Temple, featuring Rekha Deul and Pidha Deul (Jagmohan)."
+    },
+    // 47 (a: 2)
+    {
+        qE: "Which Chalukyan temple town in Karnataka is famously known as the 'Laboratory of Indian Temple Architecture'?",
+        qT: "'இந்தியக் கோயில் கட்டிடக்கலையின் ஆய்வகம்' என்று புகழ்பெற்ற கர்நாடகாவின் சாளுக்கியக் கோயில் நகரம் எது?",
+        oE: ["Badami", "Pattadakal", "Aihole", "Belur"],
+        oT: ["பாதாமி", "பட்டடக்கல்", "ஐஹோளே", "பேளூர்"],
+        a: 2,
+        exp: "Aihole is known as the Laboratory of Indian Temple Architecture, while Pattadakal is known as the Cradle of Indian Architecture."
+    },
+    // 48 (a: 1)
+    {
+        qE: "To which deity was the elliptical Gaja-Prishta Durga Temple at Aihole (Bagalkot, Karnataka) originally dedicated?",
+        qT: "கர்நாடகாவின் ஐஹோளேயில் உள்ள கஜ-பிருஷ்ட வடிவிலான துர்க்கை கோயில் முதலில் எந்தத் தெய்வத்திற்கு அர்ப்பணிக்கப்பட்டது?",
+        oE: ["Lord Shiva", "Lord Surya", "Lord Vishnu", "Goddess Durga"],
+        oT: ["சிவபெருமான்", "சூரிய பகவான்", "விஷ்ணு பகவான்", "துர்க்கை அம்மன்"],
+        a: 1,
+        exp: "The Durga/Durg Temple at Aihole was originally dedicated to Lord Surya."
+    },
+
+    // Block 13 (0, 1, 3, 2)
+    // 49 (a: 0)
+    {
+        qE: "Who built the Dravida-style Virupaksha Temple at Pattadakal, dedicated to Lord Shiva?",
+        qT: "பட்டடக்கல்லில் சிவபெருமானுக்கு அர்ப்பணிக்கப்பட்ட திராவிட பாணி விருபாக்ஷர் கோயிலைக் கட்டியவர் யார்?",
+        oE: ["Queen Lokamahadevi", "Queen Trilokdevi", "Queen Kumaradevi", "Queen Dhruvadevi"],
+        oT: ["ராணி லோகமகாதேவி", "ராணி திரிலோகதேவி", "ராணி குமாரதேவி", "ராணி துருவதேவி"],
+        a: 0,
+        exp: "Queen Lokamahadevi (wife of Vikramaditya II) built the Virupaksha Temple, while Trilokdevi (also wife of Vikramaditya II) built the Mallikarjuna Temple."
+    },
+    // 50 (a: 1)
+    {
+        qE: "Who was the founder of the Pallava Dynasty with its capital at Kanchipuram?",
+        qT: "காஞ்சிபுரத்தைத் தலைநகராகக் கொண்டு பல்லவ வம்சத்தை நிறுவியவர் யார்?",
+        oE: ["Mahendravarman I", "Simha Vishnu", "Narasimhavarman I", "Aparajitavarman"],
+        oT: ["முதலாம் மகேந்திரவர்மன்", "சிம்மவிஷ்ணு", "முதலாம் நரசிம்மவர்மன்", "அபராஜிதவர்மன்"],
+        a: 1,
+        exp: "Simha Vishnu founded the Pallava Dynasty (feudatories of Kalabhras) at Kanchipuram."
+    },
+    // 51 (a: 3)
+    {
+        qE: "Who founded the port city of Mahabalipuram and built the monolithic Seven Ratha (Pancharatha) temples?",
+        qT: "மகாபலிபுரம் துறைமுக நகரை நிறுவி, ஒற்றைக்கல் ஏழு ரத (பஞ்சரத) கோயில்களைக் கட்டியவர் யார்?",
+        oE: ["Simha Vishnu", "Mahendravarman I", "Narasimhavarman II", "Narasimhavarman I"],
+        oT: ["சிம்மவிஷ்ணு", "முதலாம் மகேந்திரவர்மன்", "இரண்டாம் நரசிம்மவர்மன்", "முதலாம் நரசிம்மவர்மன்"],
+        a: 3,
+        exp: "Narasimhavarman I (630–668 AD) founded Mahabalipuram and built the Seven Ratha temples (called Seven Pagodas by Marco Polo)."
+    },
+    // 52 (a: 2)
+    {
+        qE: "Which Pallava king—also known as Rajasimha—built the Shore Temple at Mahabalipuram and the Kailashnathar Temple?",
+        qT: "'ராஜசிம்மன்' என்றும் அழைக்கப்படும் எந்தப் பல்லவ மன்னர் மகாபலிபுரம் கடற்கரைக் கோயில் மற்றும் கைலாசநாதர் கோயிலைக் கட்டினார்?",
+        oE: ["Mahendravarman I", "Narasimhavarman I", "Narasimhavarman II", "Aparajitavarman"],
+        oT: ["முதலாம் மகேந்திரவர்மன்", "முதலாம் நரசிம்மவர்மன்", "இரண்டாம் நரசிம்மவர்மன்", "அபராஜிதவர்மன்"],
+        a: 2,
+        exp: "Narasimhavarman II (Rajasimha) started free-standing structural architecture and built the Shore Temple (UNESCO 1984) and Kailashnathar Temple (granite)."
+    },
+
+    // Block 14 (1, 3, 2, 0)
+    // 53 (a: 1)
+    {
+        qE: "Who was the last ruler of the Pallava Dynasty, defeated by Chola King Aditya I around 897 AD?",
+        qT: "கி.பி. 897-இல் சோழ மன்னர் முதலாம் ஆதித்தனால் தோற்கடிக்கப்பட்ட பல்லவ வம்சத்தின் கடைசி மன்னர் யார்?",
+        oE: ["Narasimhavarman II", "Aparajitavarman", "Mahendravarman I", "Simha Vishnu"],
+        oT: ["இரண்டாம் நரசிம்மவர்மன்", "அபராஜிதவர்மன்", "முதலாம் மகேந்திரவர்மன்", "சிம்மவிஷ்ணு"],
+        a: 1,
+        exp: "Aparajitavarman was the last Pallava ruler, defeated by Chola King Aditya I around 897 AD."
+    },
+    // 54 (a: 3)
+    {
+        qE: "In which year was the Shore Temple at Mahabalipuram added to the UNESCO World Heritage Sites list?",
+        qT: "மகாபலிபுரம் கடற்கரைக் கோயில் எந்த ஆண்டு யுனெஸ்கோ உலகப் பாரம்பரியத் தளங்களின் பட்டியலில் சேர்க்கப்பட்டது?",
+        oE: ["1983", "1987", "1993", "1984"],
+        oT: ["1983", "1987", "1993", "1984"],
+        a: 3,
+        exp: "The Shore Temple at Mahabalipuram was added to the UNESCO World Heritage list in 1984."
+    },
+    // 55 (a: 2)
+    {
+        qE: "Among the Pancharathas at Mahabalipuram, which ratha is built on an apsidal plan?",
+        qT: "மகாபலிபுரத்தில் உள்ள பஞ்சரதங்களில் எந்த ரதம் அரைவட்ட (Apsidal) வடிவமைப்பில் கட்டப்பட்டுள்ளது?",
+        oE: ["Draupadi Ratha", "Arjuna Ratha", "Nakula-Sahadeva Ratha", "Dharmaraja Ratha"],
+        oT: ["திரௌபதி ரதம்", "அர்ஜுனன் ரதம்", "நகுல-சகாதேவ ரதம்", "தர்மராஜா ரதம்"],
+        a: 2,
+        exp: "Nakula-Sahadeva Ratha has an apsidal plan; Draupadi is hut-like, Bhima is an elongated hall, Arjuna is square, and Dharmaraja is a multi-storeyed vimana."
+    },
+    // 56 (a: 0)
+    {
+        qE: "Who was the Gauda king of North Bengal who formed an alliance with Devagupta of Malwa against the Pushyabhutis?",
+        qT: "புஷ்யபூதிகளுக்கு எதிராக மால்வாவின் தேவகுப்தருடன் கூட்டணி அமைத்த வட வங்காளத்தின் கௌட மன்னர் யார்?",
+        oE: ["Shashanka", "Arunashva", "Grahavarman", "Dhruvasena II"],
+        oT: ["சசாங்கர்", "அருணாஷ்வா", "கிரஹவர்மன்", "இரண்டாம் துருவசேனர்"],
+        a: 0,
+        exp: "Shashanka (Gauda King of North Bengal) allied with Devagupta of Malwa."
+    },
+
+    // Block 15 (2, 1, 0, 3)
+    // 57 (a: 2)
+    {
+        qE: "Which son of Pulakeshin II recovered Vatapi from the Pallavas?",
+        qT: "பல்லவர்களிடமிருந்து வாதாபியை மீட்ட இரண்டாம் புலிகேசியின் மகன் யார்?",
+        oE: ["Kirtivarman II", "Mangalesha", "Vikramaditya I", "Vinayaditya"],
+        oT: ["இரண்டாம் கீர்த்திவர்மன்", "மங்களேசன்", "முதலாம் விக்ரமாதித்யன்", "வினயாதித்யன்"],
+        a: 2,
+        exp: "Vikramaditya I recovered Vatapi from the Pallavas."
+    },
+    // 58 (a: 1)
+    {
+        qE: "In temple architecture, by what name is the 'Garbhagriha' known?",
+        qT: "கோயில் கட்டிடக்கலையில் 'கர்ப்பகிரகம்' என்பது எவ்வாறு அழைக்கப்படுகிறது?",
+        oE: ["Mandapa", "Sanctum Sanctorum", "Shikhara", "Amalaka"],
+        oT: ["மண்டபம்", "கருவறை", "சிகரம்", "அமலகம்"],
+        a: 1,
+        exp: "Garbhagriha is known as the Sanctum Sanctorum, where the main deity image is housed."
+    },
+    // 59 (a: 0)
+    {
+        qE: "Which Badami Chalukya ruler was defeated by the Rashtrakutas, ending the Early Chalukya rule?",
+        qT: "ராஷ்டிரகூடர்களால் தோற்கடிக்கப்பட்ட பாதாமி சாளுக்கிய மன்னர் யார்?",
+        oE: ["Kirtivarman II", "Pulakeshin II", "Vikramaditya II", "Vijayaditya"],
+        oT: ["இரண்டாம் கீர்த்திவர்மன்", "இரண்டாம் புலிகேசி", "இரண்டாம் விக்ரமாதித்யன்", "விஜயாதித்யன்"],
+        a: 0,
+        exp: "Kirtivarman II was defeated by the Rashtrakutas."
+    },
+    // 60 (a: 3)
+    {
+        qE: "What was the capital of the Ikshvaku Dynasty (227–306 AD) founded by Vasisthiputra Sri Chamtamula?",
+        qT: "வசிஷ்டபுத்திர ஸ்ரீ சாந்தமூலரால் நிறுவப்பட்ட இக்ஷ்வாகு வம்சத்தின் (கி.பி. 227–306) தலைநகரம் எது?",
+        oE: ["Vatapi", "Vengi", "Amarapuram", "Vijaypuri"],
+        oT: ["வாதாபி", "வெங்கி", "அமராபுரம்", "விஜயபுரி"],
+        a: 3,
+        exp: "Vijaypuri was the capital of the Ikshvakus, while Amarapuram/Amravati was the capital of the Vishnukundinas."
+    },
+
+    // ================= 20 POST-GUPTA PART 2 STANDARD MCQS (Q61 - Q80) =================
+    // Block 16 (3, 2, 1, 0)
+    // 61 (a: 3)
+    {
+        qE: "Who founded the Rashtrakuta Dynasty (753–982 AD) and performed the Hiranyagarbha ceremony?",
+        qT: "ஹிரண்யகர்ப்ப சடங்கை நடத்தி ராஷ்டிரகூட வம்சத்தை (கி.பி. 753–982) நிறுவியவர் யார்?",
+        oE: ["Krishna I", "Govinda III", "Amoghavarsha I", "Dantidurga"],
+        oT: ["முதலாம் கிருஷ்ணன்", "மூன்றாம் கோவிந்தன்", "முதலாம் அமோகவர்ஷன்", "தந்திதுர்க்கன்"],
+        a: 3,
+        exp: "Dantidurga founded the Rashtrakuta Dynasty with its capital at Manyakheta."
+    },
+    // 62 (a: 2)
+    {
+        qE: "Which Rashtrakuta king built the world's largest monolithic rock-cut temple—the Kailasha Temple at Ellora (Cave 16)?",
+        qT: "உலகின் மிகப்பெரிய ஒற்றைக்கல் குடைவரைக் கோயிலான எல்லோரா கைலாசநாதர் கோயிலை (குகை 16) கட்டிய ராஷ்டிரகூட மன்னர் யார்?",
+        oE: ["Dantidurga", "Amoghavarsha I", "Krishna I", "Krishna III"],
+        oT: ["தந்திதுர்க்கன்", "முதலாம் அமோகவர்ஷன்", "முதலாம் கிருஷ்ணன்", "மூன்றாம் கிருஷ்ணன்"],
+        a: 2,
+        exp: "Krishna I (uncle of Dantidurga) built the Kailasha Temple at Ellora Cave 16, added to UNESCO in 1983."
+    },
+    // 63 (a: 1)
+    {
+        qE: "Which Rashtrakuta ruler converted to Jainism and authored 'Kavirajamarga' (in Kannada) and 'Prashnottara Ratnamalika'?",
+        qT: "சமண மதத்திற்கு மாறி கன்னடத்தில் 'கவிராஜமார்க்கம்' மற்றும் 'பிரஸ்னோத்தர ரத்னமாலிகா' ஆகிய நூல்களை எழுதிய ராஷ்டிரகூட மன்னர் யார்?",
+        oE: ["Govinda III", "Amoghavarsha I", "Indra III", "Krishna III"],
+        oT: ["மூன்றாம் கோவிந்தன்", "முதலாம் அமோகவர்ஷன்", "மூன்றாம் இந்திரன்", "மூன்றாம் கிருஷ்ணன்"],
+        a: 1,
+        exp: "Amoghavarsha I (814–878 AD) wrote Kavirajamarga and Prashnottara Ratnamalika; Arab traveller Sulaiman called him one of the 4 greatest rulers of the world."
+    },
+    // 64 (a: 0)
+    {
+        qE: "Who wrote 'Adi Purana' (focused on the life of Rishabhadeva) during the reign of Amoghavarsha I?",
+        qT: "முதலாம் அமோகவர்ஷனின் ஆட்சிக் காலத்தில் ரிஷபதேவரின் வாழ்க்கையை மையமாகக் கொண்ட 'ஆதி புராணம்' நூலை எழுதியவர் யார்?",
+        oE: ["Jinasena", "Ravikirti", "Banabhatta", "Raja Bhoja"],
+        oT: ["ஜினசேனர்", "ரவிகீர்த்தி", "பாணபட்டர்", "ராஜா போஜன்"],
+        a: 0,
+        exp: "Jinasena authored Adi Purana during the reign of Amoghavarsha I."
+    },
+
+    // Block 17 (0, 2, 3, 1)
+    // 65 (a: 0)
+    {
+        qE: "Which Rashtrakuta king defeated Chola King Parantaka I in the Battle of Takkolam (948 AD) and erected a Victory Pillar at Rameshwaram?",
+        qT: "கி.பி. 948 தக்கோலம் போரில் சோழ மன்னர் முதலாம் பராந்தகனைத் தோற்கடித்து ராமேஸ்வரத்தில் வெற்றித் தூணை நிறுவிய ராஷ்டிரகூட மன்னர் யார்?",
+        oE: ["Krishna III", "Krishna I", "Govinda III", "Indra III"],
+        oT: ["மூன்றாம் கிருஷ்ணன்", "முதலாம் கிருஷ்ணன்", "மூன்றாம் கோவிந்தன்", "மூன்றாம் இந்திரன்"],
+        a: 0,
+        exp: "Krishna III (939–967 AD) defeated Parantaka I at the Battle of Takkolam (948 AD) and built temples and a victory pillar at Rameshwaram."
+    },
+    // 66 (a: 2)
+    {
+        qE: "How many caves are there in total at Ellora Caves (spanning Buddhism, Hinduism, and Digambara Jainism)?",
+        qT: "பௌத்தம், இந்து மதம் மற்றும் திகம்பர சமண மதம் ஆகியவற்றை உள்ளடக்கிய எல்லோரா குகைகளில் மொத்தம் எத்தனை குகைகள் உள்ளன?",
+        oE: ["7 caves", "29 caves", "34 caves", "42 caves"],
+        oT: ["7 குகைகள்", "29 குகைகள்", "34 குகைகள்", "42 குகைகள்"],
+        a: 2,
+        exp: "Ellora has 34 caves (1–12 Buddhist, 13–29 Hindu, 30–34 Digambara Jain), Ajanta has 29 caves (4 Chaityas, 25 Viharas), and Elephanta has 7 caves."
+    },
+    // 67 (a: 3)
+    {
+        qE: "In which year were the Elephanta Caves (famous for the three-headed Trimurti idol of Shiva) added to the UNESCO World Heritage list?",
+        qT: "மூன்று தலைகள் கொண்ட திரிமூர்த்தி சிவன் சிலைக்குப் புகழ்பெற்ற எலிபண்டா குகைகள் எந்த ஆண்டு யுனெஸ்கோ பட்டியலில் சேர்க்கப்பட்டன?",
+        oE: ["1983", "1984", "2004", "1987"],
+        oT: ["1983", "1984", "2004", "1987"],
+        a: 3,
+        exp: "Elephanta Caves (7 caves, built by Rashtrakutas and Later Kalachuris) were added to UNESCO in 1987."
+    },
+    // 68 (a: 1)
+    {
+        qE: "What was the capital of the Paramara Dynasty of Malwa, whose most famous ruler was Raja Bhoja?",
+        qT: "ராஜா போஜனைப் புகழ்பெற்ற மன்னராகக் கொண்ட மால்வாவின் பரமார வம்சத்தின் தலைநகரம் எது?",
+        oE: ["Tripuri", "Dhara", "Manyakheta", "Kalyani"],
+        oT: ["திரிபுரி", "தாரா", "மான்யகேட்டா", "கல்யாணி"],
+        a: 1,
+        exp: "Dhara was the capital of the Paramara Dynasty; Raja Bhoja wrote 'Sarasvatikanthabharana' and Bhojatal Lake provides 40% of Bhopal's water supply."
+    },
+
+    // Block 18 (1, 0, 2, 3)
+    // 69 (a: 1)
+    {
+        qE: "What was the capital of the Kalachuri Dynasty (9th–12th CE), whose key ruler was Lakshmikarna?",
+        qT: "லட்சுமிகர்ணனை முக்கிய மன்னராகக் கொண்ட காலசூரி வம்சத்தின் (9–12ஆம் நூற்றாண்டு) தலைநகரம் எது?",
+        oE: ["Dhara", "Tripuri", "Belur", "Kalyani"],
+        oT: ["தாரா", "திரிபுரி", "பேளூர்", "கல்யாணி"],
+        a: 1,
+        exp: "Tripuri in Madhya Pradesh was the capital of the Later Kalachuris."
+    },
+    // 70 (a: 0)
+    {
+        qE: "Who defeated Rashtrakuta ruler Karka II to establish the Western Chalukyas (Later Chalukyas) of Kalyani in 973 CE?",
+        qT: "ராஷ்டிரகூட மன்னர் இரண்டாம் கர்க்கனைத் தோற்கடித்து கி.பி. 973-இல் கல்யாணி மேலைச் சாளுக்கிய வம்சத்தை நிறுவியவர் யார்?",
+        oE: ["Tailapa II", "Vikramaditya VI", "Nripa Kama II", "Vishnuvardhana"],
+        oT: ["இரண்டாம் தைலப்பர்", "ஆறாம் விக்ரமாதித்யன்", "இரண்டாம் நிருப காமன்", "விஷ்ணுவர்தனர்"],
+        a: 0,
+        exp: "Tailapa II defeated Karka II and founded the Chalukyas of Kalyani (973–1189 CE), known for Gadag-style architecture and Lakkundi Temple."
+    },
+    // 71 (a: 2)
+    {
+        qE: "Who was the founder of the Hoysala Kingdom, which ruled from Belur and Halebidu (Dwarasamudra)?",
+        qT: "பேளூர் மற்றும் ஹளபீடு (துவாரசமுத்திரம்) ஆகியவற்றைத் தலைநகராகக் கொண்டு ஆண்ட ஹொய்சாள பேரரசை நிறுவியவர் யார்?",
+        oE: ["Vishnuvardhana", "Ballala III", "Nripa Kama II", "Tailapa II"],
+        oT: ["விஷ்ணுவர்தனர்", "மூன்றாம் பல்லாலர்", "இரண்டாம் நிருப காமன்", "இரண்டாம் தைலப்பர்"],
+        a: 2,
+        exp: "Nripa Kama II founded the Hoysala Kingdom, Vishnuvardhana was its greatest ruler, and Ballala III was its last ruler."
+    },
+    // 72 (a: 3)
+    {
+        qE: "Which star-shaped Vishnu temple in Belur was built by Hoysala King Vishnuvardhana using soapstone (Chloritic Schist)?",
+        qT: "ஹொய்சாள மன்னர் விஷ்ணுவர்தனரால் மாக்கல்லைப் பயன்படுத்தி பேளூரில் கட்டப்பட்ட நட்சத்திர வடிவ விஷ்ணு கோயில் எது?",
+        oE: ["Hoysaleswara Temple", "Lakkundi Temple", "Virupaksha Temple", "Chennakeshava Temple"],
+        oT: ["ஹொய்சாளேஸ்வரர் கோயில்", "லக்குண்டி கோயில்", "விருபாக்ஷர் கோயில்", "சென்னகேசவர் கோயில்"],
+        a: 3,
+        exp: "King Vishnuvardhana built the Bhumija-style star-shaped Chennakeshava Temple at Belur."
+    },
+
+    // Block 19 (3, 1, 0, 2)
+    // 73 (a: 3)
+    {
+        qE: "Which Hoysala temple at Halebidu is dedicated to Lord Shiva and is part of India's 42nd UNESCO World Heritage Site?",
+        qT: "ஹளபீட்டில் சிவபெருமானுக்கு அர்ப்பணிக்கப்பட்டதும் இந்தியாவின் 42வது யுனெஸ்கோ உலகப் பாரம்பரியத் தளத்தின் பகுதியுமான கோயில் எது?",
+        oE: ["Chennakeshava Temple", "Lakkundi Temple", "Kailasha Temple", "Hoysaleswara Temple"],
+        oT: ["சென்னகேசவர் கோயில்", "லக்குண்டி கோயில்", "கைலாசநாதர் கோயில்", "ஹொய்சாளேஸ்வரர் கோயில்"],
+        a: 3,
+        exp: "The Hoysaleswara Temple at Halebidu (which also has 3 Jain Basadis) is part of the 42nd UNESCO World Heritage Site."
+    },
+    // 74 (a: 1)
+    {
+        qE: "In which European country did Gothic Architecture—characterised by pointed arches and ribbed vaults—mainly develop?",
+        qT: "கூர்மையான வளைவுகள் மற்றும் விலா எலும்பு போன்ற கூரை அமைப்புகளைக் கொண்ட கோதிக் கட்டிடக்கலை முதன்மையாக எந்த ஐரோப்பிய நாட்டில் வளர்ந்தது?",
+        oE: ["Italy", "France", "England", "Germany"],
+        oT: ["இத்தாலி", "பிரான்ஸ்", "இங்கிலாந்து", "ஜெர்மனி"],
+        a: 1,
+        exp: "Gothic architecture mainly developed in France; in India, CSMT (UNESCO 2004) is a famous example featuring pointed arches and ribbed vaults."
+    },
+    // 75 (a: 0)
+    {
+        qE: "Which Rashtrakuta ruler conquered territories stretching from the Himalayas to the Kaveri?",
+        qT: "இமயமலை முதல் காவிரி வரையிலான பகுதிகளைக் கைப்பற்றிய ராஷ்டிரகூட மன்னர் யார்?",
+        oE: ["Govinda III", "Dantidurga", "Indra III", "Karka II"],
+        oT: ["மூன்றாம் கோவிந்தன்", "தந்திதுர்க்கன்", "மூன்றாம் இந்திரன்", "இரண்டாம் கர்க்கன்"],
+        a: 0,
+        exp: "Govinda III conquered territories from the Himalayas to the Kaveri, while Indra III captured Kannauj."
+    },
+    // 76 (a: 2)
+    {
+        qE: "Which temple developed during the Later Chalukyas of Kalyani is a prominent example of Vesara architecture?",
+        qT: "கல்யாணி பிற்காலச் சாளுக்கியர்கள் காலத்தில் உருவாக்கப்பட்ட வேசர பாணி கோயில் எது?",
+        oE: ["Bhitargaon Temple", "Shore Temple", "Lakkundi Temple", "Lingaraj Temple"],
+        oT: ["பிதர்கான் கோயில்", "கடற்கரைக் கோயில்", "லக்குண்டி கோயில்", "லிங்கராஜர் கோயில்"],
+        a: 2,
+        exp: "Lakkundi Temple was developed during the Later Chalukyas of Kalyani in the Vesara style."
+    },
+
+    // Block 20 (2, 3, 1, 0)
+    // 77 (a: 2)
+    {
+        qE: "Which empire succeeded the Hoysala Kingdom in South India?",
+        qT: "தென்னிந்தியாவில் ஹொய்சாள பேரரசிற்குப் பிறகு ஆட்சிக்கு வந்த பேரரசு எது?",
+        oE: ["Pallava Empire", "Rashtrakuta Empire", "Vijayanagara Empire", "Chola Empire"],
+        oT: ["பல்லவப் பேரரசு", "ராஷ்டிரகூடப் பேரரசு", "விஜயநகரப் பேரரசு", "சோழப் பேரரசு"],
+        a: 2,
+        exp: "The Hoysalas succeeded the Chalukyas of Kalyani, and the Vijayanagara Empire succeeded the Hoysalas."
+    },
+    // 78 (a: 3)
+    {
+        qE: "Who was the famous ruler of the Western Chalukyas of Kalyani mentioned in the notes?",
+        qT: "குறிப்புகளில் குறிப்பிடப்பட்டுள்ள கல்யாணி மேலைச் சாளுக்கியர்களின் புகழ்பெற்ற மன்னர் யார்?",
+        oE: ["Pulakeshin II", "Kubja Vishnuvardhana", "Vikramaditya I", "Vikramaditya VI"],
+        oT: ["இரண்டாம் புலிகேசி", "குப்ஜ விஷ்ணுவர்தனர்", "முதலாம் விக்ரமாதித்யன்", "ஆறாம் விக்ரமாதித்யன்"],
+        a: 3,
+        exp: "Vikramaditya VI was the most famous ruler of the Chalukyas of Kalyani."
+    },
+    // 79 (a: 1)
+    {
+        qE: "Who wrote the book 'Sarasvatikanthabharana'?",
+        qT: "'சரஸ்வதிகண்டாபரணம்' என்ற நூலை எழுதியவர் யார்?",
+        oE: ["Amoghavarsha I", "Raja Bhoja", "Jinasena", "Lakshmikarna"],
+        oT: ["முதலாம் அமோகவர்ஷன்", "ராஜா போஜன்", "ஜினசேனர்", "லட்சுமிகர்ணன்"],
+        a: 1,
+        exp: "Paramara ruler Raja Bhoja wrote 'Sarasvatikanthabharana'."
+    },
+    // 80 (a: 0)
+    {
+        qE: "In which year was Chhatrapati Shivaji Maharaj Terminus (CSMT), a landmark of Gothic architecture, declared a UNESCO World Heritage Site?",
+        qT: "கோதிக் கட்டிடக்கலையின் அடையாளமான சத்ரபதி சிவாஜி மகாராஜ் முனையம் (CSMT) எந்த ஆண்டு யுனெஸ்கோ உலகப் பாரம்பரியத் தளமாக அறிவிக்கப்பட்டது?",
+        oE: ["2004", "1983", "1987", "1993"],
+        oT: ["2004", "1983", "1987", "1993"],
+        a: 0,
+        exp: "CSMT was declared a UNESCO World Heritage Site in 2004."
+    },
+
+    // ================= 20 STATEMENT-BASED QUESTIONS (Q81 - Q100) =================
+    // Block 21 (0, 1, 2, 3) - Gupta Era (4)
+    // 81 (a: 0 - Only 1)
+    {
+        qE: "Consider the following statements:\n1. The Guptas are considered to have been feudatories of the Kushans.\n2. Chandragupta I was the first Gupta ruler to introduce silver coins.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. குப்தர்கள் குஷாணர்களின் குறுநில மன்னர்களாக இருந்ததாகக் கருதப்படுகிறது.\n2. வெள்ளி நாணயங்களை அறிமுகப்படுத்திய முதல் குப்த மன்னர் முதலாம் சந்திரகுப்தர் ஆவார்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 0,
+        exp: "Statement 1 is correct. Statement 2 is incorrect because Chandragupta II introduced silver coins (Chandragupta I introduced gold Dinars)."
+    },
+    // 82 (a: 1 - Only 2)
+    {
+        qE: "Consider the following statements:\n1. Harisena held the post of Nagara Shresthi in the Gupta administration.\n2. Harisena held the posts of Kumaramatya, Mahadanda Nayaka, and Sandhivigrahika.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. குப்த நிர்வாகத்தில் ஹரிசேனர் நகர சிரேஷ்டி பதவியை வகித்தார்.\n2. ஹரிசேனர் குமாரமாத்யர், மகாதண்ட நாயக்கர் மற்றும் சந்திவிக்ரஹிகா ஆகிய பதவிகளை வகித்தார்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 1,
+        exp: "Statement 1 is incorrect because Harisena held all those posts EXCEPT Nagara Shresthi. Statement 2 is correct."
+    },
+    // 83 (a: 2 - Both 1 and 2)
+    {
+        qE: "Consider the following statements:\n1. The Gupta Empire ruled over Madhyadesha comprising Uttar Pradesh, Madhya Pradesh, and Bihar.\n2. The Gupta Age is called the Golden Age of India due to achievements in arts, science, and literature.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. குப்தப் பேரரசு உத்தரப் பிரதேசம், மத்தியப் பிரதேசம் மற்றும் பீகார் அடங்கிய மத்தியதேசத்தை ஆண்டது.\n2. கலை, அறிவியல் மற்றும் இலக்கிய சாதனைகள் காரணமாக குப்தர் காலம் இந்தியாவின் பொற்காலம் என அழைக்கப்படுகிறது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 2,
+        exp: "Both statements are correct."
+    },
+    // 84 (a: 3 - Neither 1 nor 2)
+    {
+        qE: "Consider the following statements:\n1. In Gupta taxation, 'Bhoga' was a form of forced labour.\n2. In Gupta taxation, 'Halivarika' was a tax on water.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. குப்த வரி முறையில் 'போகா' என்பது கட்டாய உழைப்பு முறையாகும்.\n2. குப்த வரி முறையில் 'ஹலிவரிகா' என்பது நீர் வரியாகும்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 3,
+        exp: "Both statements are incorrect. Vishti was forced labour, Bhoga was periodic supplies of fruit/flowers, Halivarika was plough tax, and Udakabhaga was water tax."
+    },
+
+    // Block 22 (2, 0, 3, 1) - Gupta (3) + Post-Gupta Part 1 (1)
+    // 85 (a: 2 - Both 1 and 2)
+    {
+        qE: "Consider the following statements:\n1. The Vakatakas were feudatories of the Satavahanas and are mentioned as Vindhyakas in the Puranas.\n2. The Vakatakas followed Brahmanism while also patronising Buddhism.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. வாகாடகர்கள் சாதவாகனர்களின் குறுநில மன்னர்களாக இருந்தனர் மற்றும் புராணங்களில் விந்தியகர்கள் எனக் குறிப்பிடப்பட்டுள்ளனர்.\n2. வாகாடகர்கள் பிராமணியத்தைப் பின்பற்றியதோடு பௌத்த மதத்தையும் ஆதரித்தனர்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 2,
+        exp: "Both statements are correct."
+    },
+    // 86 (a: 0 - Only 1)
+    {
+        qE: "Consider the following statements:\n1. Bagh Caves in Madhya Pradesh are famous for ancient mural paintings.\n2. Dasavatara Temple at Deogarh is located in Madhya Pradesh.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. மத்தியப் பிரதேசத்தில் உள்ள பாக் குகைகள் பண்டைய சுவர் ஓவியங்களுக்குப் புகழ்பெற்றவை.\n2. தியோகரில் உள்ள தசாவதார கோயில் மத்தியப் பிரதேசத்தில் அமைந்துள்ளது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 0,
+        exp: "Statement 1 is correct. Statement 2 is incorrect because Dasavatara Temple (Deogarh, Lalitpur) is in Uttar Pradesh."
+    },
+    // 87 (a: 3 - Neither 1 nor 2)
+    {
+        qE: "Consider the following statements:\n1. Samudragupta founded Nalanda University.\n2. Kumaragupta I composed the Prayag Prasasti.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. சமுத்திரகுப்தர் நாளந்தா பல்கலைக்கழகத்தை நிறுவினார்.\n2. முதலாம் குமாரகுப்தர் பிரயாக் பிரசஸ்தியை இயற்றினார்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 3,
+        exp: "Both statements are incorrect. Kumaragupta I founded Nalanda University, and Harisena composed the Prayag Prasasti."
+    },
+    // 88 (a: 1 - Only 2) - Post-Gupta Part 1
+    {
+        qE: "Consider the following statements:\n1. Harshavardhana defeated Pulakeshin II in the Battle of Narmada in 618 AD.\n2. Harshavardhana organized an assembly at Kannauj to honour Hiuen-Tsang.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. கி.பி. 618 நர்மதா போரில் ஹர்ஷவர்தனர் இரண்டாம் புலிகேசியைத் தோற்கடித்தார்.\n2. யுவான் சுவாங்கைக் கௌரவிக்க ஹர்ஷவர்தனர் கன்னோஜில் ஒரு சபையை நடத்தினார்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 1,
+        exp: "Statement 1 is incorrect because Pulakeshin II defeated Harshavardhana. Statement 2 is correct."
+    },
+
+    // Block 23 (1, 3, 0, 2) - Post-Gupta Part 1 (4)
+    // 89 (a: 1 - Only 2)
+    {
+        qE: "Consider the following statements:\n1. Mahendravarman I defeated Pulakeshin II in the Battle of Pullalur in 619 AD.\n2. Narasimhavarman I defeated Pulakeshin II in the Battle of Vatapi in 642 AD.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. கி.பி. 619 புள்ளலூர் போரில் முதலாம் மகேந்திரவர்மன் இரண்டாம் புலிகேசியைத் தோற்கடித்தார்.\n2. கி.பி. 642 வாதாபி போரில் முதலாம் நரசிம்மவர்மன் இரண்டாம் புலிகேசியைத் தோற்கடித்தார்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 1,
+        exp: "Statement 1 is incorrect because Pulakeshin II defeated Mahendravarman I at Pullalur. Statement 2 is correct."
+    },
+    // 90 (a: 3 - Neither 1 nor 2)
+    {
+        qE: "Consider the following statements:\n1. Konark Sun Temple is known as the White Pagoda.\n2. Jagannath Temple at Puri is known as the Black Pagoda.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. கொனார்க் சூரியக் கோயில் 'வெள்ளை பகோடா' என்று அழைக்கப்படுகிறது.\n2. பூரி ஜெகந்நாதர் கோயில் 'கருப்பு பகோடா' என்று அழைக்கப்படுகிறது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 3,
+        exp: "Both statements are incorrect because the nicknames are swapped: Konark is Black Pagoda and Jagannath is White Pagoda."
+    },
+    // 91 (a: 0 - Only 1)
+    {
+        qE: "Consider the following statements:\n1. Badami Rock-Cut Caves are dedicated to both Hindus and Jains.\n2. Aihole, Badami, and Pattadakal are located in Tamil Nadu.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. பாதாமி குடைவரைக் குகைகள் இந்துக்கள் மற்றும் சமணர்கள் இருவருக்கும் அர்ப்பணிக்கப்பட்டவை.\n2. ஐஹோளே, பாதாமி மற்றும் பட்டடக்கல் ஆகியவை தமிழ்நாட்டில் அமைந்துள்ளன.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 0,
+        exp: "Statement 1 is correct. Statement 2 is incorrect because Aihole, Badami, and Pattadakal are located in Karnataka."
+    },
+    // 92 (a: 2 - Both 1 and 2)
+    {
+        qE: "Consider the following statements:\n1. Mahendravarman I was initially a Jain before converting to Hinduism (Shaivism).\n2. Hiuen-Tsang visited the Pallava kingdom during the reign of Narasimhavarman I.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. முதலாம் மகேந்திரவர்மன் முதலில் சமணராக இருந்து பின்னர் இந்து மதத்திற்கு (சைவம்) மாறினார்.\n2. முதலாம் நரசிம்மவர்மனின் ஆட்சிக் காலத்தில் யுவான் சுவாங் பல்லவ நாட்டிற்கு வருகை தந்தார்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 2,
+        exp: "Both statements are correct."
+    },
+
+    // Block 24 (3, 2, 1, 0) - Post-Gupta Part 1 (2) + Post-Gupta Part 2 (2)
+    // 93 (a: 3 - Neither 1 nor 2) - Post-Gupta Part 1
+    {
+        qE: "Consider the following statements:\n1. At Pattadakal, the Galaganatha Temple is built strictly in the Dravida style.\n2. At Pattadakal, the Virupaksha Temple is built strictly in the Nagara style.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. பட்டடக்கல்லில் உள்ள கலகநாதர் கோயில் திராவிட பாணியில் மட்டும் கட்டப்பட்டுள்ளது.\n2. பட்டடக்கல்லில் உள்ள விருபாக்ஷர் கோயில் நாகர பாணியில் மட்டும் கட்டப்பட்டுள்ளது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 3,
+        exp: "Both statements are incorrect because they are swapped: Galaganatha is Nagara style, and Virupaksha is Dravida style."
+    },
+    // 94 (a: 2 - Both 1 and 2) - Post-Gupta Part 1
+    {
+        qE: "Consider the following statements:\n1. Harshavardhana protected his sister Rajyashri from committing Sati.\n2. Arunashva, a governor under Harsha, ruled briefly after Harsha but could not establish a dynasty.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. ஹர்ஷவர்தனர் தனது சகோதரி ராஜ்யஸ்ரீயை சதி செய்வதிலிருந்து காப்பாற்றினார்.\n2. ஹர்ஷரின் கீழ் ஆளுநராக இருந்த அருணாஷ்வா ஹர்ஷருக்குப் பிறகு சிறிது காலம் ஆண்டார் ஆனால் ஒரு வம்சத்தை நிறுவ முடியவில்லை.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 2,
+        exp: "Both statements are correct."
+    },
+    // 95 (a: 1 - Only 2) - Post-Gupta Part 2
+    {
+        qE: "Consider the following statements:\n1. Ajanta Caves are dedicated to Hinduism, Buddhism, and Jainism.\n2. Ajanta Caves are Buddhist caves located in Aurangabad, Maharashtra, built by Satavahanas and Vakatakas.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. அஜந்தா குகைகள் இந்து, பௌத்தம் மற்றும் சமண மதங்களுக்கு அர்ப்பணிக்கப்பட்டவை.\n2. அஜந்தா குகைகள் மகாராஷ்டிராவின் அவுரங்காபாத்தில் சாதவாகனர்கள் மற்றும் வாகாடகர்களால் கட்டப்பட்ட பௌத்த குகைகள் ஆகும்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 1,
+        exp: "Statement 1 is incorrect (Ellora has all three religions; Ajanta is exclusively Buddhist). Statement 2 is correct."
+    },
+    // 96 (a: 0 - Only 1) - Post-Gupta Part 2
+    {
+        qE: "Consider the following statements:\n1. In Ellora Caves, Caves 13 to 29 are associated with Hinduism and Caves 30 to 34 with Digambara Jainism.\n2. In Ellora Caves, Caves 1 to 12 are associated with Digambara Jainism.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. எல்லோரா குகைகளில் 13 முதல் 29 வரையிலான குகைகள் இந்து மதத்துடனும், 30 முதல் 34 வரையிலான குகைகள் திகம்பர சமண மதத்துடனும் தொடர்புடையவை.\n2. எல்லோரா குகைகளில் 1 முதல் 12 வரையிலான குகைகள் திகம்பர சமண மதத்துடன் தொடர்புடையவை.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 0,
+        exp: "Statement 1 is correct. Statement 2 is incorrect because Caves 1 to 12 are associated with Buddhism."
+    },
+
+    // Block 25 (0, 2, 1, 3) - Post-Gupta Part 2 (4)
+    // 97 (a: 0 - Only 1)
+    {
+        qE: "Consider the following statements:\n1. The Hoysalas were feudatories of the Later Chalukyas of Kalyani.\n2. The Paramaras of Malwa were feudatories of the Pallavas.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. ஹொய்சாளர்கள் கல்யாணி பிற்காலச் சாளுக்கியர்களின் குறுநில மன்னர்களாக இருந்தனர்.\n2. மால்வாவின் பரமார்கள் பல்லவர்களின் குறுநில மன்னர்களாக இருந்தனர்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 0,
+        exp: "Statement 1 is correct. Statement 2 is incorrect because the Paramaras were former feudatories of the Rashtrakutas."
+    },
+    // 98 (a: 2 - Both 1 and 2)
+    {
+        qE: "Consider the following statements:\n1. Both Ajanta Caves and Ellora Caves (including Kailasha Temple) were added to the UNESCO World Heritage list in 1983.\n2. Pointed arches and ribbed vaults are characteristic features of Gothic architecture.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. அஜந்தா குகைகள் மற்றும் எல்லோரா குகைகள் (கைலாசநாதர் கோயில் உட்பட) இரண்டும் 1983-இல் யுனெஸ்கோ உலகப் பாரம்பரியப் பட்டியலில் சேர்க்கப்பட்டன.\n2. கூர்மையான வளைவுகள் மற்றும் விலா எலும்பு போன்ற கூரை அமைப்புகள் கோதிக் கட்டிடக்கலையின் சிறப்பியல்புகளாகும்.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 2,
+        exp: "Both statements are correct."
+    },
+    // 99 (a: 1 - Only 2)
+    {
+        qE: "Consider the following statements:\n1. Chennakeshava Temple at Belur is dedicated to Lord Shiva.\n2. Hoysaleswara Temple at Halebidu is dedicated to Lord Shiva.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. பேளூரில் உள்ள சென்னகேசவர் கோயில் சிவபெருமானுக்கு அர்ப்பணிக்கப்பட்டது.\n2. ஹளபீட்டில் உள்ள ஹொய்சாளேஸ்வரர் கோயில் சிவபெருமானுக்கு அர்ப்பணிக்கப்பட்டது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 1,
+        exp: "Statement 1 is incorrect because Chennakeshava Temple is dedicated to Lord Vishnu ('Keshava' means Vishnu). Statement 2 is correct."
+    },
+    // 100 (a: 3 - Neither 1 nor 2)
+    {
+        qE: "Consider the following statements:\n1. The Battle of Takkolam (948 AD) was fought between Dantidurga and Pulakeshin II.\n2. Kavirajamarga was written in Sanskrit by Krishna III.",
+        qT: "பின்வரும் கூற்றுகளைக் கவனியுங்கள்:\n1. கி.பி. 948 தக்கோலம் போர் தந்திதுர்க்கனுக்கும் இரண்டாம் புலிகேசிக்கும் இடையே நடைபெற்றது.\n2. கவிராஜமார்க்கம் மூன்றாம் கிருஷ்ணனால் சமஸ்கிருதத்தில் எழுதப்பட்டது.",
+        oE: ["Only 1", "Only 2", "Both 1 and 2", "Neither 1 nor 2"],
+        oT: ["1 மட்டும்", "2 மட்டும்", "1 மற்றும் 2 இரண்டும்", "1 மற்றும் 2 இரண்டும் இல்லை"],
+        a: 3,
+        exp: "Both statements are incorrect. The Battle of Takkolam (948 AD) was fought between Krishna III and Chola King Parantaka I, and Kavirajamarga was written in Kannada by Amoghavarsha I."
+    }
+];
+let quizData = [];
+let currentQ = 0;
+let answers = [];
+let status = []; // 0: Not Visited, 1: Not Answered, 2: Answered, 3: Marked, 4: Answered & Marked
+
+// Shuffle array algorithm
+function shuffleArray(array) {
+    let shuffled = array.slice();
+    for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
+}
+
+// Switch Views
+function switchView(viewId) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById(viewId).classList.add('active');
+}
+
+function startQuiz() {
+    quizData = shuffleArray(baseQuizData);
+   answers = new Array(quizData.length).fill(null);
+   status = new Array(quizData.length).fill(0);
+    
+    switchView('view-quiz');
+    
+    buildPalette();
+    loadQuestion(0);
+    startTimer();
+    
+    if(window.innerWidth <= 768) {
+        document.getElementById('close-palette-btn').style.display = 'block';
+    }
+}
+
+function buildPalette() {
+    const grid = document.getElementById('palette-grid');
+    grid.innerHTML = '';
+    for(let i=0; i<quizData.length; i++) {
+        let bubble = document.createElement('div');
+        bubble.className = 'q-bubble status-' + status[i];
+        bubble.innerText = (i+1);
+        bubble.id = 'pb-' + i;
+        bubble.onclick = () => jumpToQuestion(i);
+        grid.appendChild(bubble);
+    }
+}
+
+function syncAnswer() {
+    let selected = document.querySelector('input[name="opt"]:checked');
+    if(selected) {
+        answers[currentQ] = parseInt(selected.value);
+    } else {
+        answers[currentQ] = null;
+    }
+}
+
+function updatePaletteCSS() {
+    for(let i=0; i<quizData.length; i++) {
+        let bubble = document.getElementById('pb-' + i);
+        bubble.className = 'q-bubble status-' + status[i];
+        if(i === currentQ) bubble.classList.add('active');
+    }
+}
+
+function loadQuestion(index) {
+    if(status[currentQ] === 0) {
+        status[currentQ] = (answers[currentQ] !== null) ? 2 : 1;
+    }
+    
+    currentQ = index;
+    if(status[currentQ] === 0) status[currentQ] = 1;
+
+    document.getElementById('q-no').innerText = "Question " + (currentQ + 1);
+    
+    // Format statement questions with line breaks
+    let qTextEn = quizData[currentQ].qE.replace(/\n/g, "<br>");
+    let qTextTa = quizData[currentQ].qT.replace(/\n/g, "<br>");
+    
+    document.getElementById('q-text-en').innerHTML = qTextEn;
+    document.getElementById('q-text-ta').innerHTML = qTextTa;
+
+    let optHtml = '';
+    for(let i=0; i<4; i++) {
+        let checked = (answers[currentQ] === i) ? 'checked' : '';
+        optHtml += `
+            <label class="option-label">
+                <input type="radio" name="opt" value="${i}" ${checked} onchange="syncAnswer()">
+                <div>
+                    <div>${quizData[currentQ].oE[i]}</div>
+                    <div style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 4px;">${quizData[currentQ].oT[i]}</div>
+                </div>
+            </label>
+        `;
+    }
+    document.getElementById('options-container').innerHTML = optHtml;
+    
+    // Clear scroll position to top of container when moving to a new question
+    document.querySelector('.question-scroll-area').scrollTop = 0;
+    
+    updatePaletteCSS();
+}
+
+function jumpToQuestion(i) {
+    syncAnswer();
+    loadQuestion(i);
+    if(window.innerWidth <= 768) togglePalette();
+}
+
+function saveAndNext() {
+    syncAnswer();
+    status[currentQ] = (answers[currentQ] !== null) ? 2 : 1;
+    if(currentQ < quizData.length - 1) loadQuestion(currentQ + 1);
+    else updatePaletteCSS();
+}
+
+function markAndNext() {
+    syncAnswer();
+    status[currentQ] = (answers[currentQ] !== null) ? 4 : 3;
+    if(currentQ < quizData.length - 1) loadQuestion(currentQ + 1);
+    else updatePaletteCSS();
+}
+
+function clearResponse() {
+    answers[currentQ] = null;
+    status[currentQ] = 1;
+    loadQuestion(currentQ);
+}
+
+function prevQuestion() {
+    syncAnswer();
+    if(currentQ > 0) loadQuestion(currentQ - 1);
+}
+
+function togglePalette() {
+    document.getElementById('palette').classList.toggle('open');
+}
+
+// Timer Logic
+let timeLimit = 30 * 60; // 15 mins
+let timerInterval;
+
+function startTimer() {
+    timerInterval = setInterval(() => {
+        timeLimit--;
+        let m = Math.floor(timeLimit / 60).toString().padStart(2, '0');
+        let s = (timeLimit % 60).toString().padStart(2, '0');
+        document.getElementById('timer').innerText = m + ':' + s;
+        if(timeLimit <= 0) {
+            clearInterval(timerInterval);
+            submitExam();
+        }
+    }, 1000);
+}
+
+// Custom Submit Modals
+function showSubmitConfirm() {
+    syncAnswer();
+    let unattempted = answers.filter(a => a === null).length;
+    let warningTxt = document.getElementById('unanswered-warning');
+    if(unattempted > 0) {
+        warningTxt.innerText = `You have ${unattempted} unattempted questions!`;
+        warningTxt.style.display = 'block';
+    } else {
+        warningTxt.style.display = 'none';
+    }
+    document.getElementById('confirm-modal').style.display = 'flex';
+}
+
+function closeSubmitConfirm() {
+    document.getElementById('confirm-modal').style.display = 'none';
+}
+
+function submitExam() {
+    clearInterval(timerInterval);
+    document.getElementById('confirm-modal').style.display = 'none';
+    syncAnswer();
+    
+    let correct = 0, wrong = 0, unattempted = 0;
+    
+    quizData.forEach((q, i) => {
+        if(answers[i] === null) unattempted++;
+        else if(answers[i] === q.a) correct++;
+        else wrong++;
+    });
+    
+    let score = correct - (wrong * 0.3333);
+    
+    document.getElementById('res-score').innerText = score.toFixed(2);
+    document.getElementById('res-correct').innerText = correct;
+    document.getElementById('res-wrong').innerText = wrong;
+    document.getElementById('res-unattempted').innerText = unattempted;
+    document.getElementById('out-of-text').innerText = `(Out of ${quizData.length})`;
+    switchView('view-results');
+}
+
+// Detailed Review with Tabs
+function showDetailedReview() {
+    let htmlCorrect = '';
+    let htmlWrong = '';
+    let htmlUnattempted = '';
+    
+    quizData.forEach((q, i) => {
+        let isAttempted = answers[i] !== null;
+        let isCorrect = isAttempted && answers[i] === q.a;
+        let cssClass = !isAttempted ? 'unattempted' : (isCorrect ? 'correct' : 'wrong');
+        
+        let chosenText = isAttempted ? q.oE[answers[i]] : "None";
+        let correctText = q.oE[q.a];
+        
+        let qText = q.qE.replace(/\n/g, "<br>");
+        let tagHtml = !isAttempted ? `<span class="answer-tag tag-unattempted">Unattempted</span>` : 
+                      isCorrect ? `<span class="answer-tag tag-correct">Correct (+1.0)</span>` : 
+                      `<span class="answer-tag tag-wrong">Incorrect (-0.33)</span>`;
+                      
+        let explanationText = q.exp || `The correct answer is ${correctText}.`;
+        
+        let itemHtml = `
+            <div class="review-item ${cssClass}">
+                <strong style="font-size: 1.1rem; color: #fff;">Q${i+1}: ${qText}</strong><br>
+                ${tagHtml}
+                <div style="margin-top: 15px; font-size: 0.95rem; display: grid; gap: 8px;">
+                    <div><span style="color: var(--text-secondary)">Your Answer:</span> <span style="color: ${!isAttempted ? '#9e9e9e' : isCorrect ? 'var(--color-answered)' : 'var(--color-not-answered)'}">${chosenText}</span></div>
+                    <div><span style="color: var(--text-secondary)">Correct Answer:</span> <span style="color: var(--color-answered); font-weight: bold;">${correctText}</span></div>
+                </div>
+                <div class="explanation-box">
+                    <strong style="color: var(--primary-cyan);">Explanation:</strong><br>
+                    ${explanationText}
+                </div>
+            </div>
+        `;
+        
+        if (!isAttempted) htmlUnattempted += itemHtml;
+        else if (isCorrect) htmlCorrect += itemHtml;
+        else htmlWrong += itemHtml;
+    });
+    
+    // Inject Content
+    document.getElementById('review-content-correct').innerHTML = htmlCorrect || "<div style='text-align:center; padding: 30px; color: var(--text-secondary);'>No correct answers recorded in this session.</div>";
+    document.getElementById('review-content-wrong').innerHTML = htmlWrong || "<div style='text-align:center; padding: 30px; color: var(--color-answered); font-weight: bold;'>Amazing job! You had no incorrect answers!</div>";
+    document.getElementById('review-content-unattempted').innerHTML = htmlUnattempted || "<div style='text-align:center; padding: 30px; color: var(--text-secondary);'>You attempted every single question. Great effort!</div>";
+    
+    // Setup Tab counts
+    document.getElementById('tab-count-correct').innerText = document.getElementById('res-correct').innerText;
+    document.getElementById('tab-count-wrong').innerText = document.getElementById('res-wrong').innerText;
+    document.getElementById('tab-count-unattempted').innerText = document.getElementById('res-unattempted').innerText;
+    
+    // Display Section
+    document.getElementById('post-exam-actions').style.display = 'none';
+    document.getElementById('detailed-review-section').style.display = 'block';
+    
+    // Default to the first tab that has data
+    if (htmlWrong) switchTab('wrong');
+    else if (htmlCorrect) switchTab('correct');
+    else switchTab('unattempted');
+}
+
+function switchTab(tabId) {
+    // Reset buttons and content visibility
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+    
+    // Activate chosen tab
+    document.querySelector(`.tab-btn[data-tab="${tabId}"]`).classList.add('active');
+    document.getElementById(`review-content-${tabId}`).classList.add('active');
+}
+</script>
+</body>
+</html>
